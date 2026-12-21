@@ -448,10 +448,11 @@ async def auth_login(payload: LoginRequest, request: Request):
         channel = "dev_log"
         sms_error = ""
         if phone:
-            ok, msg = _twilio_send_sms(
-                phone,
-                f"S.Y.N.A.P.S.E 2FA код: {code} (валиден 5 мин.)",
-            )
+            if request.cookies.get("synapse_lang", "en") == "bg":
+                sms_text = f"S.Y.N.A.P.S.E 2FA код: {code} (валиден 5 мин.)"
+            else:
+                sms_text = f"S.Y.N.A.P.S.E 2FA code: {code} (valid for 5 min)"
+            ok, msg = _twilio_send_sms(phone, sms_text)
             if ok:
                 delivered = True
                 channel = "sms"
