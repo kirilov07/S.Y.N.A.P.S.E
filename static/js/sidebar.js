@@ -97,6 +97,25 @@
 
     const { shell } = wrapApp();
     shell.insertBefore(aside, shell.firstChild);
+
+    // Mobile drawer: ☰ button + dimmed backdrop
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'sidebar-toggle';
+    toggle.setAttribute('aria-label', 'Меню');
+    toggle.textContent = '☰';
+    const backdrop = document.createElement('div');
+    backdrop.className = 'sidebar-backdrop';
+    shell.appendChild(backdrop);
+    shell.appendChild(toggle);
+
+    const setOpen = (open) => {
+      shell.classList.toggle('sidebar-open', open);
+      toggle.textContent = open ? '✕' : '☰';
+    };
+    toggle.addEventListener('click', () => setOpen(!shell.classList.contains('sidebar-open')));
+    backdrop.addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
     return aside;
   }
 

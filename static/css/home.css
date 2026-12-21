@@ -618,3 +618,56 @@
   background: rgba(15, 23, 42, 0.04);
   border-color: rgba(15, 23, 42, 0.08);
 }
+
+/* ── Phones & tablets: let the home page grow and scroll instead of squeezing ── */
+@media (max-width: 768px) {
+  .home-page .container {
+    padding-top: 68px; /* room for the ☰ menu button */
+  }
+}
+
+@media (max-width: 1180px), (max-height: 699px) {
+  .app-main {
+    overflow-y: auto;
+  }
+
+  .home-page .container {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+
+  .home-top,
+  .home-top-text,
+  .home-stats-row,
+  .home-dashboard--modes-only,
+  .home-page .modes-grid {
+    flex: 0 0 auto;
+  }
+
+  .home-stats-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-width: 0;
+  }
+
+  .home-stat {
+    min-height: 0;
+    padding: 12px;
+  }
+
+  .home-dashboard--modes-only,
+  .home-page .modes-grid {
+    width: 100%;
+    align-self: stretch;
+  }
+
+  .home-page .modes-grid {
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+  }
+
+  .home-page .mode-card {
+    height: auto;
+    min-height: 0;
+  }
+}
