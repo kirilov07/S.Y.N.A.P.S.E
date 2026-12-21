@@ -13,7 +13,7 @@
 ![CUDA](https://img.shields.io/badge/CUDA-76B900?style=flat-square&logo=nvidia&logoColor=white)
 ![Arduino](https://img.shields.io/badge/Arduino-00979D?style=flat-square&logo=arduino&logoColor=white)
 
-> **Status: 🚧 Source code in transfer from device — full push coming soon**
+> **Status: ✅ Source code available — running on the device**
 
 </div>
 
@@ -98,20 +98,51 @@ flowchart TD
 
 ---
 
-## Setup (reference — full instructions with code)
+## Setup
 
 **Prerequisites**
-- NVIDIA Jetson Orin Nano with JetPack 5.x
-- Arduino IDE for firmware upload
-- Python 3.10 environment
+- NVIDIA Jetson Orin Nano with JetPack 6.x (CUDA 12.6, TensorRT 10)
+- Arduino Mega 2560 with the diffuser firmware, connected over USB
+- IMX219 camera on CSI port 0
+- Python 3.10
+
+**Install**
 
 ```bash
-# (instructions will be added when source is pushed)
 git clone https://github.com/kirilov07/S.Y.N.A.P.S.E
 cd S.Y.N.A.P.S.E
-pip install -r requirements.txt
-python main.py
+python3 -m venv venv
+./venv/bin/pip install -r requirements.txt   # Jetson builds of torch/torchvision must be installed separately
+cp .env.example .env                          # then fill in your own values
 ```
+
+Generate a session key for `.env` (`SESSION_SECRET_KEY`):
+
+```bash
+./venv/bin/python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+**Run**
+
+```bash
+./venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000
+```
+
+Then open http://127.0.0.1:8000 and register an account. To make it an admin, put its username in `SYNAPSE_ADMIN_USERNAME` in `.env` and restart.
+
+**Optional: faster object detection (TensorRT)**
+
+```bash
+./venv/bin/yolo export model=yolov8n-oiv7.pt format=engine half=True
+```
+
+The app uses `yolov8n-oiv7.engine` automatically when it exists (2–3× faster on Jetson).
+
+**Run as a service + public access**
+- `deploy/systemd/synapse.service` — starts the app at boot (`systemctl --user enable --now synapse`)
+- `deploy/install-tunnel-token.sh '<token>'` — installs the Cloudflare Tunnel service
+
+**Settings (`.env`)** — see `.env.example`: Twilio (SMS 2FA), Google sign-in, session key, admin user, Arduino port, 2FA fallback.
 
 ---
 

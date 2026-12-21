@@ -105,7 +105,7 @@ class EmotionDetector:
             self._running = False
 
         if self._thread:
-            self._thread.join(timeout=4)
+            self._thread.join(timeout=15)  # камерата (Argus) се освобождава за няколко секунди
 
         if self._active_diffuser:
             self._send(self._active_diffuser)
@@ -135,7 +135,7 @@ class EmotionDetector:
             from deepface import DeepFace
 
             # Зареждаме emotion модела (без значение от кадър)
-            DeepFace.build_model("Emotion")
+            DeepFace.build_model(model_name="Emotion", task="facial_attribute")
             self._deepface_ready = True
             logger.info("DeepFace Emotion model loaded")
         except Exception as e:

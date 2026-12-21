@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 STABLE_SECONDS = 4.0
 GRACE_SECONDS  = 3.0
 FAN_ID         = 9
+BROWN_MAX_V    = 150   # под тази яркост оранжевият тон се брои за кафяв
 
 # HSV маппинг: (H_min, H_max, S_min, V_min) → дифузер
 # Hue е 0-179 в OpenCV
@@ -72,6 +73,12 @@ def detect_dominant_color(frame):
     if mean_s < 40:
         return None  # Сивото не задейства нищо
 
+    # Кафяв = тъмен оранжево-червен тон. Проверяваме преди оранжевото/червеното,
+    # иначе цикълът по-долу никога не стига до него.
+    if 5 <= mean_h <= 25 and mean_s >= 60 and mean_v < BROWN_MAX_V:
+        brown = next(c for c in COLOR_MAP if c.get('dark'))
+        return {**brown, 'h': mean_h, 's': mean_s, 'v': mean_v}
+
     # Цветни случаи
     for color in COLOR_MAP:
         if color.get('white') or color.get('black') or color.get('dark'):
@@ -115,7 +122,7 @@ class ColorDetector:
         with self._lock:
             self._running = False
         if self._thread:
-            self._thread.join(timeout=4)
+            self._thread.join(timeout=15)  # камерата (Argus) се освобождава за няколко секунди
 
         if self._active_diffuser:
             self._send(self._active_diffuser)

@@ -1,4 +1,5 @@
 import hashlib
+import hmac
 import os
 import sqlite3
 from typing import Optional
@@ -86,19 +87,42 @@ def _migrate_if_needed(conn: sqlite3.Connection) -> None:
                     raise
 
 
+# Пароли: scrypt (бавен, устойчив на brute-force). Старите sha256 хешове
+# ("salt$digest") още се приемат и се надграждат автоматично при вход.
+_SCRYPT_N, _SCRYPT_R, _SCRYPT_P = 2 ** 14, 8, 1
+
+
 def _hash_password(password: str, salt: Optional[str] = None) -> str:
     if salt is None:
         salt = os.urandom(16).hex()
-    digest = hashlib.sha256((salt + password).encode("utf-8")).hexdigest()
-    return f"{salt}${digest}"
+    dk = hashlib.scrypt(
+        password.encode("utf-8"), salt=bytes.fromhex(salt),
+        n=_SCRYPT_N, r=_SCRYPT_R, p=_SCRYPT_P, dklen=32,
+    )
+    return f"scrypt${_SCRYPT_N}${_SCRYPT_R}${_SCRYPT_P}${salt}${dk.hex()}"
 
 
 def _verify_password(password: str, stored: str) -> bool:
-    try:
-        salt, _ = stored.split("$", 1)
-    except ValueError:
+    if not stored:
         return False
-    return _hash_password(password, salt) == stored
+    try:
+        if stored.startswith("scrypt$"):
+            _, n, r, p, salt, digest = stored.split("$")
+            dk = hashlib.scrypt(
+                password.encode("utf-8"), salt=bytes.fromhex(salt),
+                n=int(n), r=int(r), p=int(p), dklen=len(digest) // 2,
+            )
+            return hmac.compare_digest(dk.hex(), digest)
+        # legacy: sha256(salt + password)
+        salt, digest = stored.split("$", 1)
+        legacy = hashlib.sha256((salt + password).encode("utf-8")).hexdigest()
+        return hmac.compare_digest(legacy, digest)
+    except (ValueError, TypeError):
+        return False
+
+
+def password_needs_upgrade(stored: str) -> bool:
+    return not (stored or "").startswith("scrypt$")
 
 
 def _normalize_email(email: str) -> str:
@@ -205,6 +229,9 @@ def verify_user(identifier: str, password: str):
             return None
         if not _verify_password(password, row[5]):
             return None
+        if password_needs_upgrade(row[5]):
+            conn.execute("UPDATE users SET password_hash=? WHERE id=?", (_hash_password(password), row[0]))
+            conn.commit()
         return {
             "id": row[0],
             "username": row[1],

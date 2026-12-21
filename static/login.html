@@ -149,6 +149,13 @@
       const data = await r.json();
       if (!r.ok) {
         status.textContent = data.error || 'Невалиден код';
+        if (r.status === 429) {
+          // too many wrong codes: back to the login form
+          document.getElementById('twofaForm').style.display = 'none';
+          document.getElementById('loginForm').style.display = '';
+          document.getElementById('devCodeBox').style.display = 'none';
+          await loadCaptcha();
+        }
         return;
       }
       window.location.href = '/';

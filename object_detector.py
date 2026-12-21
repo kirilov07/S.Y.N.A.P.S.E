@@ -9,6 +9,7 @@ object_detector.py - Разпознаване на обекти с YOLOv8 за S
 """
 
 import cv2
+import os
 import time
 import threading
 import logging
@@ -16,7 +17,11 @@ from ultralytics import YOLO
 
 logger = logging.getLogger(__name__)
 
-MODEL_PATH     = 'yolov8n-oiv7.pt'
+_BASE_DIR      = os.path.dirname(os.path.abspath(__file__))
+PT_MODEL_PATH  = os.path.join(_BASE_DIR, 'yolov8n-oiv7.pt')
+# TensorRT версия (2-3× по-бърза на Jetson). Създава се с:
+#   yolo export model=yolov8n-oiv7.pt format=engine half=True
+ENGINE_PATH    = os.path.join(_BASE_DIR, 'yolov8n-oiv7.engine')
 STABLE_SECONDS = 1.5
 GRACE_SECONDS  = 5.0
 CONFIDENCE     = 0.25
@@ -53,6 +58,7 @@ class ObjectDetector:
     def __init__(self, on_command):
         self.on_command = on_command
         self.model      = None
+        self._model_lock = threading.Lock()
         self._thread    = None
         self._running   = False
         self._lock      = threading.Lock()
@@ -83,7 +89,7 @@ class ObjectDetector:
             self._running = False
 
         if self._thread:
-            self._thread.join(timeout=4)
+            self._thread.join(timeout=15)  # камерата (Argus) се освобождава за няколко секунди
 
         if self._active_diffuser:
             self._send(self._active_diffuser)
@@ -106,16 +112,39 @@ class ObjectDetector:
         except Exception as e:
             logger.error(f"Грешка при команда {device_id}: {e}")
 
-    def _loop(self):
-        # Зареждаме модела
-        if self.model is None:
-            logger.info("Зареждам модел...")
-            self.model = YOLO(MODEL_PATH)
-            # GPU warm-up
+    def preload(self):
+        """Зарежда модела предварително (вика се във фонов thread при старт)."""
+        try:
+            self._ensure_model()
+        except Exception as e:
+            logger.error(f"Предварително зареждане на модела се провали: {e}")
+
+    def _ensure_model(self):
+        with self._model_lock:
+            if self.model is not None:
+                return
             import numpy as np
             dummy = np.zeros((720, 1280, 3), dtype=np.uint8)
-            self.model(dummy, verbose=False, imgsz=640, device=0)
-            logger.info("Модел зареден, GPU warm-up готов")
+            paths = [ENGINE_PATH, PT_MODEL_PATH] if os.path.exists(ENGINE_PATH) else [PT_MODEL_PATH]
+            for path in paths:
+                try:
+                    logger.info(f"Зареждам модел {os.path.basename(path)}...")
+                    model = YOLO(path, task='detect')
+                    model(dummy, verbose=False, imgsz=640, device=0)  # GPU warm-up
+                    self.model = model
+                    logger.info("Модел зареден, GPU warm-up готов")
+                    return
+                except Exception as e:
+                    logger.error(f"Моделът {os.path.basename(path)} не се зареди: {e}")
+            raise RuntimeError("Нито един YOLO модел не се зареди")
+
+    def _loop(self):
+        try:
+            self._ensure_model()
+        except Exception:
+            self.status   = 'error'
+            self._running = False
+            return
 
         # Отваряме камерата
         cap = cv2.VideoCapture(GST_PIPELINE, cv2.CAP_GSTREAMER)

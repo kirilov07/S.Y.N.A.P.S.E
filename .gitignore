@@ -22,3 +22,7 @@ libcudss-*/
 test.jpg
 *~
 =*
+
+# TensorRT / ONNX exports (machine-specific, rebuild with yolo export)
+*.engine
+*.onnx

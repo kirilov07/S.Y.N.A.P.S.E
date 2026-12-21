@@ -279,6 +279,8 @@
     'Грешка': 'Error',
     'Грешка:': 'Error:',
     'Максимум още:': 'Max. more:',
+    '2FA кодът не можа да бъде изпратен по SMS. Свържете се с администратор.': 'The 2FA code could not be sent by SMS. Please contact the administrator.',
+    'Твърде много грешни кодове. Влезте отново.': 'Too many wrong codes. Please log in again.',
     '2FA / вход (последни събития)': '2FA / login (latest events)',
     'SMS не стигна (Twilio Trial). Въведете този код по-долу.': 'The SMS did not arrive (Twilio trial). Enter this code below.',
   };
@@ -313,6 +315,7 @@
     [/^код:$/, 'code:'],
     [/^канал: (.*)$/, 'channel: $1'],
     [/^изгонени: (.*)$/, 'kicked: $1'],
+    [/^Твърде много неуспешни опити\. Опитайте отново след (\d+) мин\.$/, 'Too many failed attempts. Try again in $1 min.'],
     [/^Грешка: (.*)$/, (m, x) => 'Error: ' + tr(x)],
   ];
 

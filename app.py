@@ -58,7 +58,55 @@ from dotenv import load_dotenv
 _BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 load_dotenv(os.path.join(_BASE_DIR, ".env"))
 
-SESSION_SECRET = os.environ.get("SESSION_SECRET_KEY", "synapse-local-secret-key")
+SESSION_SECRET = os.environ.get("SESSION_SECRET_KEY", "").strip()
+if not SESSION_SECRET:
+    # Без SESSION_SECRET_KEY в .env: случаен ключ при всеки старт (сесиите не оцеляват
+    # рестарт, но никой не може да подправи login бисквитка с ключ от кода).
+    SESSION_SECRET = secrets.token_urlsafe(48)
+    print("[SYNAPSE] WARNING: SESSION_SECRET_KEY липсва в .env — използвам временен ключ")
+
+
+def _env_flag(name: str, default: bool = False) -> bool:
+    return os.environ.get(name, str(default)).strip().lower() in ("1", "true", "yes", "on")
+
+
+# Показване на 2FA кода на екрана, когато SMS не може да се изпрати.
+# Удобно, докато Twilio не работи, но позволява вход само с парола — изключете го
+# (SYNAPSE_2FA_SHOW_CODE=false), когато SMS-ите работят.
+SHOW_2FA_CODE_FALLBACK = _env_flag("SYNAPSE_2FA_SHOW_CODE", False)
+
+# ── Защита от brute-force при вход ──
+LOGIN_WINDOW_SECONDS = 15 * 60
+MAX_FAILS_PER_ACCOUNT = 5
+MAX_FAILS_PER_IP = 20
+MAX_2FA_ATTEMPTS = 5
+_login_failures: dict[str, list[float]] = {}
+_login_failures_lock = threading.Lock()
+
+
+def _login_block_seconds(ip: str, identifier: str) -> int:
+    """Колко секунди остават до нов опит (0 = може)."""
+    now = time.time()
+    wait = 0
+    with _login_failures_lock:
+        for key, limit in ((f"ip:{ip}", MAX_FAILS_PER_IP), (f"id:{identifier.strip().lower()}", MAX_FAILS_PER_ACCOUNT)):
+            fails = [t for t in _login_failures.get(key, []) if now - t < LOGIN_WINDOW_SECONDS]
+            _login_failures[key] = fails
+            if len(fails) >= limit:
+                wait = max(wait, int(fails[0] + LOGIN_WINDOW_SECONDS - now) + 1)
+    return wait
+
+
+def _record_login_failure(ip: str, identifier: str) -> None:
+    now = time.time()
+    with _login_failures_lock:
+        for key in (f"ip:{ip}", f"id:{identifier.strip().lower()}"):
+            _login_failures.setdefault(key, []).append(now)
+
+
+def _clear_login_failures(identifier: str) -> None:
+    with _login_failures_lock:
+        _login_failures.pop(f"id:{identifier.strip().lower()}", None)
 PUBLIC_URL = os.environ.get("PUBLIC_URL", "https://diplomaproject.synapse-direct.net").rstrip("/")
 OG_IMAGE = f"{PUBLIC_URL}/static/og-preview.jpg"
 OG_DESCRIPTION = "S.Y.N.A.P.S.E — интелигентна ароматна система с AI режими и управление на разпрашители."
@@ -132,6 +180,37 @@ def _on_color_command(device_id: int):
 object_detector = ObjectDetector(on_command=_on_object_command)
 color_detector  = ColorDetector(on_command=_on_color_command)
 emotion_detector = EmotionDetector(on_command=_on_color_command)
+
+# Камерата е една → само един камерен режим може да работи наведнъж.
+_CAMERA_MODES = {"object": object_detector, "color": color_detector, "emotion": emotion_detector}
+_camera_mode_lock = threading.Lock()
+
+
+def _mode_is_running(detector) -> bool:
+    return bool(detector._running or (detector._thread is not None and detector._thread.is_alive()))
+
+
+def _start_camera_mode(name: str) -> None:
+    """Спира другите камерни режими (и гаси техните дифузери), после стартира избрания."""
+    with _camera_mode_lock:
+        stopped_any = False
+        for other, detector in _CAMERA_MODES.items():
+            if other != name and _mode_is_running(detector):
+                detector.stop()
+                stopped_any = True
+        if stopped_any:
+            time.sleep(1.0)  # драйверът на камерата има нужда от миг да я освободи
+        _CAMERA_MODES[name].start()
+
+
+def _stop_camera_mode(name: str) -> None:
+    with _camera_mode_lock:
+        _CAMERA_MODES[name].stop()
+
+
+if os.environ.get("SYNAPSE_PRELOAD_MODELS", "1").strip() != "0":
+    # Зареждаме YOLO във фонов режим, за да е готов при първото „Стартирай“.
+    threading.Thread(target=object_detector.preload, daemon=True).start()
 
 
 def _send_diffuser_command(number: int):
@@ -424,11 +503,22 @@ async def auth_login(payload: LoginRequest, request: Request):
     if not _validate_captcha(request, payload.captcha_id, payload.captcha_answer):
         return JSONResponse({"ok": False, "error": "Невалидна CAPTCHA"}, status_code=400)
 
-    user = verify_user(payload.identifier, payload.password)
     ip, ua = _client_meta(request)
+    wait = _login_block_seconds(ip, payload.identifier)
+    if wait:
+        log_auth_event("login_blocked", ip=ip, user_agent=ua, details={"identifier": payload.identifier[:64]})
+        minutes = max(1, (wait + 59) // 60)
+        return JSONResponse(
+            {"ok": False, "error": f"Твърде много неуспешни опити. Опитайте отново след {minutes} мин."},
+            status_code=429,
+        )
+
+    user = verify_user(payload.identifier, payload.password)
     if not user:
+        _record_login_failure(ip, payload.identifier)
         log_auth_event("login_failed", ip=ip, user_agent=ua, details={"identifier": payload.identifier[:64]})
         return JSONResponse({"ok": False, "error": "Невалидни данни за вход"}, status_code=401)
+    _clear_login_failures(payload.identifier)
 
     if user.get("twofa_enabled"):
         # basic per-session throttling
@@ -442,6 +532,7 @@ async def auth_login(payload: LoginRequest, request: Request):
         request.session["pending_2fa_code"] = code
         request.session["pending_2fa_expires"] = int(time.time()) + 300
         request.session["pending_2fa_last_sent"] = now_ts
+        request.session["pending_2fa_attempts"] = 0
 
         phone = get_user_phone_e164(user["id"])
         delivered = False
@@ -472,7 +563,6 @@ async def auth_login(payload: LoginRequest, request: Request):
                 "channel": channel,
                 "phone": phone[:6] + "***" if phone else None,
                 "sms_error": sms_error or None,
-                "code": code,
             },
         )
 
@@ -497,6 +587,13 @@ async def auth_login(payload: LoginRequest, request: Request):
             "sms_error": sms_error or None,
         }
         if not delivered:
+            if not SHOW_2FA_CODE_FALLBACK:
+                for k in ("pending_2fa_user_id", "pending_2fa_code", "pending_2fa_expires"):
+                    request.session.pop(k, None)
+                return JSONResponse(
+                    {"ok": False, "error": "2FA кодът не можа да бъде изпратен по SMS. Свържете се с администратор."},
+                    status_code=503,
+                )
             resp["show_code"] = True
             resp["dev_code"] = code
         return resp
@@ -516,8 +613,14 @@ async def auth_login_verify_2fa(payload: TwoFAVerifyRequest, request: Request):
     if int(time.time()) > int(exp):
         return JSONResponse({"ok": False, "error": "2FA кодът е изтекъл"}, status_code=400)
     ip, ua = _client_meta(request)
-    if str(payload.code).strip() != str(code).strip():
+    if not secrets.compare_digest(str(payload.code).strip(), str(code).strip()):
+        attempts = int(request.session.get("pending_2fa_attempts", 0) or 0) + 1
+        request.session["pending_2fa_attempts"] = attempts
         log_auth_event("twofa_failed", user_id=int(user_id), ip=ip, user_agent=ua)
+        if attempts >= MAX_2FA_ATTEMPTS:
+            for k in ("pending_2fa_user_id", "pending_2fa_code", "pending_2fa_expires", "pending_2fa_attempts"):
+                request.session.pop(k, None)
+            return JSONResponse({"ok": False, "error": "Твърде много грешни кодове. Влезте отново."}, status_code=429)
         return JSONResponse({"ok": False, "error": "Невалиден 2FA код"}, status_code=401)
 
     user = get_user_by_id(int(user_id))
@@ -527,6 +630,7 @@ async def auth_login_verify_2fa(payload: TwoFAVerifyRequest, request: Request):
     request.session.pop("pending_2fa_user_id", None)
     request.session.pop("pending_2fa_code", None)
     request.session.pop("pending_2fa_expires", None)
+    request.session.pop("pending_2fa_attempts", None)
     _set_user_session(request, user)
     log_auth_event("login_ok", user_id=user["id"], ip=ip, user_agent=ua, details={"via": "2fa"})
     return {"ok": True, "username": request.session["user"], "full_name": request.session["user_name"]}
@@ -674,6 +778,7 @@ async def api_admin_overview(request: Request):
             }
             for i in range(1, 10)
         ],
+        "arduino_connected": bridge.connected,
         "twilio_configured": bool(
             os.environ.get("TWILIO_ACCOUNT_SID")
             and os.environ.get("TWILIO_AUTH_TOKEN")
@@ -951,12 +1056,12 @@ def reset_all():
 
 @app.post("/api/object/start")
 async def object_start():
-    object_detector.start()
+    await asyncio.get_running_loop().run_in_executor(None, _start_camera_mode, "object")
     return {"status": "started"}
 
 @app.post("/api/object/stop")
 async def object_stop():
-    object_detector.stop()
+    await asyncio.get_running_loop().run_in_executor(None, _stop_camera_mode, "object")
     return {"status": "stopped"}
 
 @app.get("/api/object/status")
@@ -973,12 +1078,12 @@ async def object_frame():
 
 @app.post("/api/color/start")
 async def color_start():
-    color_detector.start()
+    await asyncio.get_running_loop().run_in_executor(None, _start_camera_mode, "color")
     return {"status": "started"}
 
 @app.post("/api/color/stop")
 async def color_stop():
-    color_detector.stop()
+    await asyncio.get_running_loop().run_in_executor(None, _stop_camera_mode, "color")
     return {"status": "stopped"}
 
 @app.get("/api/color/status")
@@ -994,12 +1099,12 @@ async def color_frame():
 
 @app.post("/api/emotion/start")
 async def emotion_start():
-    emotion_detector.start()
+    await asyncio.get_running_loop().run_in_executor(None, _start_camera_mode, "emotion")
     return {"status": "started"}
 
 @app.post("/api/emotion/stop")
 async def emotion_stop():
-    emotion_detector.stop()
+    await asyncio.get_running_loop().run_in_executor(None, _stop_camera_mode, "emotion")
     return {"status": "stopped"}
 
 @app.get("/api/emotion/status")

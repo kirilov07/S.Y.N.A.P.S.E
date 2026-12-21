@@ -1,0 +1,15 @@
+[Unit]
+Description=Synapse FastAPI server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/k3/synapse
+Environment=PATH=/home/k3/synapse/venv/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/k3/synapse/venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
