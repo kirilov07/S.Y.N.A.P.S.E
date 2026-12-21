@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="bg" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход - S.Y.N.A.P.S.E</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="auth-page">
+  <div class="container">
+    <header class="header">
+      <div class="logo">S.Y.N.A.P.S.<span>E</span></div>
+      <button class="theme-toggle" id="themeToggle" aria-label="Превключи тема">
+        <span id="themeIcon">☀️</span>
+      </button>
+    </header>
+
+    <section class="auth-wrap">
+      <div class="auth-card">
+        <h1>Вход</h1>
+        <p>Влезте в системата, за да управлявате разпрашителите.</p>
+
+        <form class="auth-form" id="loginForm">
+          <label for="identifier">Email / Телефон / Потребител</label>
+          <input id="identifier" type="text" required minlength="3" autocomplete="username">
+
+          <label for="password">Парола</label>
+          <input id="password" type="password" required minlength="6" autocomplete="current-password">
+
+          <label for="captchaAnswer">Captcha: <span id="captchaQuestion">...</span></label>
+          <input id="captchaAnswer" type="text" required autocomplete="off">
+
+          <button class="btn-primary" type="submit">Вход</button>
+        </form>
+
+        <form class="auth-form" id="twofaForm" style="display:none; margin-top: 12px;">
+          <div id="devCodeBox" class="auth-status" style="display:none; margin-bottom: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 8px;">
+            <strong>Вашият 2FA код:</strong>
+            <span id="devCodeDisplay" style="font-size: 1.4rem; letter-spacing: 0.2em; margin-left: 8px;"></span>
+            <p style="margin-top: 8px; font-size: 0.85rem; opacity: 0.85;">SMS не стигна (Twilio Trial). Въведете този код по-долу.</p>
+          </div>
+          <label for="twofaCode">2FA код (6 цифри)</label>
+          <input id="twofaCode" type="text" minlength="6" maxlength="6" autocomplete="one-time-code">
+          <button class="btn-primary" type="submit">Потвърди 2FA</button>
+        </form>
+
+        <button class="btn-secondary" id="googleBtn" style="width:100%; margin-top: 12px;">Вход с Google</button>
+
+        <div class="auth-status" id="status"></div>
+        <div class="auth-links">Нямате акаунт? <a href="/register">Регистрация</a></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+  const themeToggle = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem('synapse-theme') || 'dark';
+  root.setAttribute('data-theme', savedTheme);
+  themeIcon.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+  themeToggle.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    themeIcon.textContent = next === 'dark' ? '☀️' : '🌙';
+    localStorage.setItem('synapse-theme', next);
+  });
+
+  let captchaId = null;
+  async function loadCaptcha() {
+    try {
+      const r = await fetch('/api/auth/captcha');
+      const d = await r.json();
+      captchaId = d.captcha_id;
+      document.getElementById('captchaQuestion').textContent = d.question;
+    } catch (_) {
+      document.getElementById('captchaQuestion').textContent = 'Грешка';
+    }
+  }
+
+  document.getElementById('googleBtn').addEventListener('click', async () => {
+    const status = document.getElementById('status');
+    status.textContent = 'Пренасочване към Google...';
+    const r = await fetch('/api/auth/google/start');
+    const d = await r.json();
+    if (!r.ok) {
+      status.textContent = d.error || 'Google login не е конфигуриран';
+      return;
+    }
+    window.location.href = d.url;
+  });
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const status = document.getElementById('status');
+    status.textContent = 'Влизане...';
+
+    const payload = {
+      identifier: document.getElementById('identifier').value.trim(),
+      password: document.getElementById('password').value,
+      captcha_id: captchaId,
+      captcha_answer: document.getElementById('captchaAnswer').value.trim()
+    };
+
+    try {
+      const r = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        status.textContent = data.error || 'Грешка при вход';
+        await loadCaptcha();
+        return;
+      }
+      if (data.twofa_required) {
+        document.getElementById('twofaForm').style.display = 'grid';
+        document.getElementById('loginForm').style.display = 'none';
+        status.textContent = data.message || 'Въведете 2FA кода.';
+        const box = document.getElementById('devCodeBox');
+        if (data.show_code && data.dev_code) {
+          box.style.display = 'block';
+          document.getElementById('devCodeDisplay').textContent = data.dev_code;
+          document.getElementById('twofaCode').value = data.dev_code;
+        } else {
+          box.style.display = 'none';
+        }
+        return;
+      }
+      window.location.href = '/';
+    } catch (err) {
+      status.textContent = 'Грешка: ' + err.message;
+      await loadCaptcha();
+    }
+  });
+
+  document.getElementById('twofaForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const status = document.getElementById('status');
+    status.textContent = 'Проверка на 2FA...';
+    try {
+      const r = await fetch('/api/auth/login/verify-2fa', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ code: document.getElementById('twofaCode').value.trim() })
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        status.textContent = data.error || 'Невалиден код';
+        return;
+      }
+      window.location.href = '/';
+    } catch (err) {
+      status.textContent = 'Грешка: ' + err.message;
+    }
+  });
+
+  const urlError = new URLSearchParams(window.location.search).get('error');
+  if (urlError) {
+    const msgs = {
+      session_revoked: 'Сесията ви е прекратена от администратор. Влезте отново.',
+      google_missing_code: 'Google входът не успя.',
+    };
+    document.getElementById('status').textContent = msgs[urlError] || ('Грешка: ' + urlError);
+  }
+  loadCaptcha();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="bg" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Обект - S.Y.N.A.P.S.E</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<style>
+  .object-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* Контролен панел */
+  .control-panel {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .btn-start-detect {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 32px;
+    border-radius: 50px;
+    background: var(--gradient-5);
+    border: none;
+    color: white;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(251,146,60,0.3);
+  }
+  .btn-start-detect:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(251,146,60,0.45);
+  }
+  .btn-start-detect.running {
+    background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+    box-shadow: 0 4px 20px rgba(248,113,113,0.3);
+  }
+
+  .btn-camera-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 24px;
+    border-radius: 50px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-family: "Times New Roman", Times, serif;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .btn-camera-toggle:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-hover);
+  }
+  .btn-camera-toggle.active {
+    background: rgba(96,165,250,0.15);
+    border-color: #60a5fa;
+    color: #60a5fa;
+  }
+
+  /* Camera feed */
+  .camera-section {
+    display: none;
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    overflow: hidden;
+  }
+  .camera-section.visible { display: block; }
+
+  .camera-feed {
+    width: 100%;
+    aspect-ratio: 16/9;
+    object-fit: cover;
+    display: block;
+    background: #000;
+  }
+
+  .camera-overlay {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .detection-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 50px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    animation: badgeIn 0.2s ease;
+  }
+  @keyframes badgeIn {
+    from { opacity:0; transform:scale(0.9); }
+    to   { opacity:1; transform:scale(1); }
+  }
+
+  .detection-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    animation: pulse 1s ease-in-out infinite;
+  }
+
+  /* Стабилност прогрес */
+  .stability-section {
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 24px 28px;
+    display: none;
+  }
+  .stability-section.visible { display: block; }
+
+  .stability-label {
+    font-size: 0.9rem;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+  }
+
+  .stability-object {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+  }
+
+  .stability-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .stability-fill {
+    height: 100%;
+    background: var(--gradient-5);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  /* Последно задействан */
+  .last-trigger {
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 24px 28px;
+    display: none;
+  }
+  .last-trigger.visible { display: block; }
+
+  .last-trigger-label {
+    font-size: 0.9rem;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  .last-trigger-content {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .cooldown-bar {
+    width: 100%;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+
+  .cooldown-fill {
+    height: 100%;
+    background: var(--gradient-2);
+    border-radius: 3px;
+    transition: width 1s linear;
+  }
+
+  /* Обекти за разпознаване */
+  .objects-section {
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 28px;
+  }
+
+  .objects-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 20px;
+  }
+
+  .objects-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  .object-card {
+    padding: 20px 16px;
+    border-radius: 16px;
+    background: var(--bg-secondary);
+    border: 2px solid var(--border);
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+
+  .object-card.detected {
+    border-color: #4ade80;
+    background: rgba(74,222,128,0.1);
+    transform: scale(1.03);
+  }
+
+  .object-card.triggered {
+    border-color: var(--accent);
+    background: rgba(129,140,248,0.15);
+  }
+
+  .object-emoji { font-size: 2rem; margin-bottom: 8px; }
+  .object-name  { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+  .object-aroma { font-size: 0.8rem; color: var(--text-secondary); }
+  .object-conf  { font-size: 0.8rem; color: #4ade80; margin-top: 4px; display: none; }
+  .object-card.detected .object-conf { display: block; }
+
+  /* Status bar */
+  .status-bar {
+    flex: 1;
+    padding: 14px 24px;
+    background: var(--bg-card);
+    border-radius: 50px;
+    border: 1px solid var(--border);
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    text-align: center;
+  }
+
+  /* 1920px */
+  @media (min-width: 1367px) {
+    .btn-start-detect { padding: 22px 52px; font-size: 1.7rem; border-radius: 60px; }
+    .btn-camera-toggle { padding: 22px 36px; font-size: 1.5rem; border-radius: 60px; }
+    .status-bar { font-size: 1.65rem; padding: 28px 40px; border-radius: 60px; }
+    .objects-grid { gap: 24px; }
+    .object-card { padding: 32px 20px; border-radius: 20px; }
+    .object-emoji { font-size: 3rem; }
+    .object-name { font-size: 1.4rem; }
+    .object-aroma { font-size: 1.1rem; }
+    .object-conf { font-size: 1.1rem; }
+    .stability-object { font-size: 2rem; }
+    .stability-bar { height: 12px; }
+    .objects-section { padding: 44px; border-radius: 32px; }
+    .objects-title { font-size: 1.5rem; margin-bottom: 32px; }
+    .stability-section, .last-trigger { padding: 36px 44px; border-radius: 32px; }
+    .camera-overlay { padding: 24px 32px; }
+    .detection-badge { font-size: 1.3rem; padding: 10px 20px; }
+  }
+
+  @media (max-width: 768px) {
+    .objects-grid { grid-template-columns: repeat(2, 1fr); }
+    .control-panel { flex-direction: column; align-items: stretch; }
+    .btn-start-detect, .btn-camera-toggle { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header class="header">
+    <a href="/" class="back-button" aria-label="Назад">←</a>
+    <div class="logo">S.Y.N.A.P.S.<span>E</span></div>
+    <button class="theme-toggle" id="themeToggle" aria-label="Превключи тема">
+      <span id="themeIcon">☀️</span>
+    </button>
+  </header>
+
+  <section class="welcome">
+    <h1>Обект</h1>
+    <p>Разпознаване на предмети с AI камера</p>
+  </section>
+
+  <div class="object-layout">
+
+    <!-- Контроли -->
+    <div class="action-bar control-panel">
+      <button class="btn-start-detect" id="btnDetect" onclick="toggleDetection()">
+        ▶ Стартирай
+      </button>
+      <button class="btn-camera-toggle" id="btnCamera" onclick="toggleCamera()">
+        📷 Покажи камера
+      </button>
+      <div class="status-bar" id="statusBar">Натиснете Стартирай за да започнете</div>
+    </div>
+
+    <!-- Camera feed (скрита по подразбиране) -->
+    <div class="camera-section" id="cameraSection">
+      <img class="camera-feed" id="cameraFeed" src="" alt="Camera feed">
+      <div class="camera-overlay" id="cameraOverlay">
+        <span style="font-size:0.9rem; color:var(--text-tertiary)">Няма детекции</span>
+      </div>
+    </div>
+
+    <!-- Стабилност -->
+    <div class="stability-section" id="stabilitySection">
+      <div class="stability-label">Разпознава се</div>
+      <div class="stability-object" id="stabilityObject">—</div>
+      <div class="stability-bar">
+        <div class="stability-fill" id="stabilityFill"></div>
+      </div>
+    </div>
+
+    <!-- Последно задействан -->
+    <div class="last-trigger" id="lastTrigger">
+      <div class="last-trigger-label">Последно задействан</div>
+      <div class="last-trigger-content" id="lastTriggerContent">—</div>
+      <div class="cooldown-bar">
+        <div class="cooldown-fill" id="cooldownFill"></div>
+      </div>
+    </div>
+
+    <!-- Обекти за разпознаване -->
+    <div class="objects-section">
+      <div class="objects-title">Разпознавани обекти</div>
+      <div class="objects-grid">
+
+        <div class="object-card" id="obj-lavender">
+          <div class="object-emoji">💜</div>
+          <div class="object-name">Lavender</div>
+          <div class="object-aroma">→ Lavender (1)</div>
+          <div class="object-conf" id="conf-lavender"></div>
+        </div>
+
+        <div class="object-card" id="obj-lemon">
+          <div class="object-emoji">🍋</div>
+          <div class="object-name">Lemon</div>
+          <div class="object-aroma">→ Lemon (2)</div>
+          <div class="object-conf" id="conf-lemon"></div>
+        </div>
+
+        <div class="object-card" id="obj-cake">
+          <div class="object-emoji">🎂</div>
+          <div class="object-name">Торта</div>
+          <div class="object-aroma">→ Frankincense (3)</div>
+          <div class="object-conf" id="conf-cake"></div>
+        </div>
+
+        <div class="object-card" id="obj-flower">
+          <div class="object-emoji">🌸</div>
+          <div class="object-name">Цвете</div>
+          <div class="object-aroma">→ Peppermint (4)</div>
+          <div class="object-conf" id="conf-flower"></div>
+        </div>
+
+        <div class="object-card" id="obj-rose">
+          <div class="object-emoji">🌹</div>
+          <div class="object-name">Rose</div>
+          <div class="object-aroma">→ Rose (5)</div>
+          <div class="object-conf" id="conf-rose"></div>
+        </div>
+
+        <div class="object-card" id="obj-houseplant">
+          <div class="object-emoji">🌿</div>
+          <div class="object-name">Растение</div>
+          <div class="object-aroma">→ Eucalyptus (6)</div>
+          <div class="object-conf" id="conf-houseplant"></div>
+        </div>
+
+        <div class="object-card" id="obj-coffee">
+          <div class="object-emoji">☕</div>
+          <div class="object-name">Чаша кафе</div>
+          <div class="object-aroma">→ Grapefruit (7)</div>
+          <div class="object-conf" id="conf-coffee"></div>
+        </div>
+
+        <div class="object-card" id="obj-dessert">
+          <div class="object-emoji">🍫</div>
+          <div class="object-name">Десерт</div>
+          <div class="object-aroma">→ Cinnamon (8)</div>
+          <div class="object-conf" id="conf-dessert"></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ── Тема ── */
+const root = document.documentElement;
+const savedTheme = localStorage.getItem('synapse-theme') || 'dark';
+root.setAttribute('data-theme', savedTheme);
+document.getElementById('themeIcon').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+document.getElementById('themeToggle').addEventListener('click', () => {
+  const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  root.setAttribute('data-theme', next);
+  document.getElementById('themeIcon').textContent = next === 'dark' ? '☀️' : '🌙';
+  localStorage.setItem('synapse-theme', next);
+});
+
+/* ── State ── */
+let detecting    = false;
+let cameraVisible = false;
+let pollInterval  = null;
+let frameInterval = null;
+
+const COOLDOWN_TOTAL = 30;
+
+/* ── Toggle detection ── */
+async function toggleDetection() {
+  const btn = document.getElementById('btnDetect');
+  if (!detecting) {
+    // Стартираме
+    try {
+      await fetch('/api/object/start', { method: 'POST' });
+      detecting = true;
+      btn.textContent = '■ Спри';
+      btn.classList.add('running');
+      setStatus('🔍 Търси обекти...');
+      startPolling();
+    } catch(e) {
+      setStatus('Грешка при стартиране');
+    }
+  } else {
+    // Спираме
+    try {
+      await fetch('/api/object/stop', { method: 'POST' });
+    } catch(e) {}
+    detecting = false;
+    btn.textContent = '▶ Стартирай';
+    btn.classList.remove('running');
+    setStatus('Спряно');
+    stopPolling();
+    clearUI();
+  }
+}
+
+/* ── Toggle camera ── */
+function toggleCamera() {
+  cameraVisible = !cameraVisible;
+  const section = document.getElementById('cameraSection');
+  const btn     = document.getElementById('btnCamera');
+  section.classList.toggle('visible', cameraVisible);
+  btn.classList.toggle('active', cameraVisible);
+  btn.textContent = cameraVisible ? '📷 Скрий камера' : '📷 Покажи камера';
+
+  if (cameraVisible && detecting) {
+    startFramePolling();
+  } else {
+    stopFramePolling();
+  }
+}
+
+/* ── Polling ── */
+function startPolling() {
+  pollInterval = setInterval(updateStatus, 500);
+  if (cameraVisible) startFramePolling();
+}
+
+function stopPolling() {
+  clearInterval(pollInterval);
+  pollInterval = null;
+  stopFramePolling();
+}
+
+function startFramePolling() {
+  if (frameInterval) return;
+  frameInterval = setInterval(updateFrame, 500); // 2 FPS
+}
+
+function stopFramePolling() {
+  clearInterval(frameInterval);
+  frameInterval = null;
+}
+
+async function updateFrame() {
+  if (!detecting || !cameraVisible) return;
+  try {
+    const r = await fetch('/api/object/frame?t=' + Date.now());
+    if (r.status === 204) return;
+    const blob = await r.blob();
+    const url  = URL.createObjectURL(blob);
+    const img  = document.getElementById('cameraFeed');
+    const old  = img.src;
+    img.src = url;
+    if (old.startsWith('blob:')) URL.revokeObjectURL(old);
+  } catch(e) {}
+}
+
+async function updateStatus() {
+  try {
+    const r = await fetch('/api/object/status');
+    const d = await r.json();
+    renderStatus(d);
+  } catch(e) {}
+}
+
+/* ── Render ── */
+function renderStatus(d) {
+  // Статус бар
+  if (d.status === 'cooldown') {
+    setStatus(`⏳ Cooldown — ${d.cooldown_remaining}с`);
+  } else if (d.status === 'running') {
+    setStatus(d.detections.length > 0
+      ? `🔍 Вижда: ${d.detections.map(x => x.name).join(', ')}`
+      : '🔍 Търси обекти...');
+  }
+
+  // Object cards
+  const allObjects = ['lavender', 'lemon', 'cake', 'flower', 'rose', 'houseplant', 'coffee', 'dessert'];
+  allObjects.forEach(name => {
+    const card = document.getElementById('obj-' + name);
+    const conf = document.getElementById('conf-' + name);
+    const det  = d.detections.find(x => x.name === name);
+    if (det) {
+      card.classList.add('detected');
+      card.classList.remove('triggered');
+      conf.textContent = det.conf + '% увереност';
+    } else {
+      card.classList.remove('detected');
+      conf.textContent = '';
+    }
+  });
+
+  // Последно задействан
+  if (d.last_diffuser) {
+    document.getElementById('lastTrigger').classList.add('visible');
+    document.getElementById('lastTriggerContent').textContent =
+      `Дифузер ${d.last_diffuser}`;
+    const pct = d.cooldown_remaining > 0
+      ? (d.cooldown_remaining / COOLDOWN_TOTAL * 100)
+      : 0;
+    document.getElementById('cooldownFill').style.width = pct + '%';
+
+    // Маркираме triggered card
+    if (d.status === 'cooldown') {
+      const triggeredObj = allObjects.find(n => {
+        const map = {lavender:1, lemon:2, cake:3, flower:4, rose:5, houseplant:6, coffee:7, dessert:8};
+        return map[n] === d.last_diffuser;
+      });
+      if (triggeredObj) {
+        document.getElementById('obj-' + triggeredObj).classList.add('triggered');
+      }
+    }
+  }
+
+  // Стабилност
+  if (d.stable_object && d.status === 'running') {
+    document.getElementById('stabilitySection').classList.add('visible');
+    document.getElementById('stabilityObject').textContent =
+      `${d.stable_object} — ${d.stability_pct}%`;
+    document.getElementById('stabilityFill').style.width = d.stability_pct + '%';
+  } else {
+    document.getElementById('stabilitySection').classList.remove('visible');
+  }
+
+  // Camera overlay
+  const overlay = document.getElementById('cameraOverlay');
+  if (d.detections.length > 0) {
+    overlay.innerHTML = d.detections.map(det =>
+      `<div class="detection-badge">
+        <div class="detection-dot"></div>
+        ${det.name} ${det.conf}% → ${det.aroma}
+      </div>`
+    ).join('');
+  } else {
+    overlay.innerHTML = '<span style="font-size:0.9rem;color:var(--text-tertiary)">Няма детекции</span>';
+  }
+}
+
+function clearUI() {
+  ['apple','orange','banana','cup','sandwich'].forEach(n => {
+    document.getElementById('obj-'+n).classList.remove('detected','triggered');
+    document.getElementById('conf-'+n).textContent = '';
+  });
+  document.getElementById('stabilitySection').classList.remove('visible');
+  document.getElementById('cameraOverlay').innerHTML =
+    '<span style="font-size:0.9rem;color:var(--text-tertiary)">Няма детекции</span>';
+}
+
+function setStatus(msg) {
+  document.getElementById('statusBar').textContent = msg;
+}
+
+// Спираме детектора ако потребителят напусне страницата
+window.addEventListener('beforeunload', () => {
+  if (detecting) fetch('/api/object/stop', { method: 'POST' });
+});
+</script>
+
+</body>
+</html>

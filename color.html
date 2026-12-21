@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="bg" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Цвят - S.Y.N.A.P.S.E</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<style>
+  .color-layout { display: grid; grid-template-columns: 1fr; gap: 28px; max-width: 1400px; margin: 0 auto; }
+
+  .btn-start-detect {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 32px; border-radius: 50px;
+    background: var(--gradient-3); border: none; color: white;
+    font-family: "Times New Roman", Times, serif; font-size: 1.1rem; font-weight: 700;
+    cursor: pointer; transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(96,165,250,0.3);
+  }
+  .btn-start-detect:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(96,165,250,0.45); }
+  .btn-start-detect.running { background: linear-gradient(135deg, #f87171 0%, #ef4444 100%); }
+
+  .btn-camera-toggle {
+    display: flex; align-items: center; gap: 8px;
+    padding: 14px 24px; border-radius: 50px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-family: "Times New Roman", Times, serif; font-size: 1rem;
+    cursor: pointer; transition: all 0.3s ease;
+  }
+  .btn-camera-toggle.active { background: rgba(96,165,250,0.15); border-color: #60a5fa; color: #60a5fa; }
+
+  .camera-section { display: none; background: var(--bg-card); backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: 24px; overflow: hidden; }
+  .camera-section.visible { display: block; }
+  .camera-feed { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #000; }
+
+  /* Текущ цвят */
+  .color-display {
+    background: var(--bg-card); backdrop-filter: blur(20px);
+    border: 1px solid var(--border); border-radius: 24px; padding: 28px;
+    display: flex; align-items: center; gap: 24px;
+  }
+  .color-swatch {
+    width: 80px; height: 80px; border-radius: 50%;
+    border: 3px solid var(--border); flex-shrink: 0;
+    transition: all 0.5s ease;
+  }
+  .color-info { flex: 1; }
+  .color-name { font-size: 1.6rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+  .color-aroma { font-size: 1rem; color: var(--text-secondary); }
+  .color-values { font-size: 0.85rem; color: var(--text-tertiary); margin-top: 4px; }
+
+  /* Стабилност */
+  .stability-section {
+    background: var(--bg-card); backdrop-filter: blur(20px);
+    border: 1px solid var(--border); border-radius: 24px; padding: 24px 28px;
+    display: none;
+  }
+  .stability-section.visible { display: block; }
+  .stability-label { font-size: 0.9rem; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+  .stability-bar { width: 100%; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .stability-fill { height: 100%; background: var(--gradient-3); border-radius: 4px; transition: width 0.3s ease; width: 0%; }
+
+  /* Цветна палитра */
+  .palette-section {
+    background: var(--bg-card); backdrop-filter: blur(20px);
+    border: 1px solid var(--border); border-radius: 24px; padding: 28px;
+  }
+  .palette-title { font-size: 1rem; font-weight: 700; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 20px; }
+  .palette-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .palette-item {
+    padding: 20px 16px; border-radius: 16px;
+    background: var(--bg-secondary); border: 2px solid var(--border);
+    text-align: center; transition: all 0.3s ease;
+  }
+  .palette-item.active-color { transform: scale(1.05); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+  .palette-item.triggered { border-color: var(--accent); }
+  .palette-dot { width: 40px; height: 40px; border-radius: 50%; margin: 0 auto 10px; border: 2px solid rgba(255,255,255,0.2); }
+  .palette-name { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+  .palette-aroma { font-size: 0.8rem; color: var(--text-secondary); }
+
+  .status-bar {
+    flex: 1; padding: 14px 24px; background: var(--bg-card);
+    border-radius: 50px; border: 1px solid var(--border);
+    font-size: 0.95rem; color: var(--text-secondary); text-align: center;
+  }
+
+  /* 1920px */
+  @media (min-width: 1367px) {
+    .btn-start-detect { padding: 22px 52px; font-size: 1.7rem; border-radius: 60px; }
+    .btn-camera-toggle { padding: 22px 36px; font-size: 1.5rem; border-radius: 60px; }
+    .status-bar { font-size: 1.65rem; padding: 28px 40px; border-radius: 60px; }
+    .color-swatch { width: 120px; height: 120px; }
+    .color-name { font-size: 2.4rem; }
+    .color-aroma { font-size: 1.5rem; }
+    .palette-grid { gap: 24px; }
+    .palette-item { padding: 32px 20px; border-radius: 20px; }
+    .palette-dot { width: 60px; height: 60px; margin-bottom: 16px; }
+    .palette-name { font-size: 1.4rem; }
+    .palette-aroma { font-size: 1.1rem; }
+    .palette-section, .color-display { padding: 44px; border-radius: 32px; }
+    .palette-title { font-size: 1.5rem; margin-bottom: 32px; }
+    .stability-bar { height: 12px; }
+    .color-display { gap: 40px; }
+  }
+
+  @media (max-width: 768px) {
+    .palette-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <a href="/" class="back-button">←</a>
+    <div class="logo">S.Y.N.A.P.S.<span>E</span></div>
+    <button class="theme-toggle" id="themeToggle"><span id="themeIcon">☀️</span></button>
+  </header>
+
+  <section class="welcome">
+    <h1>Цвят</h1>
+    <p>Покажете цветен обект пред камерата</p>
+  </section>
+
+  <div class="color-layout">
+
+    <div class="action-bar">
+      <button class="btn-start-detect" id="btnDetect" onclick="toggleDetection()">▶ Стартирай</button>
+      <button class="btn-camera-toggle" id="btnCamera" onclick="toggleCamera()">📷 Покажи камера</button>
+      <div class="status-bar" id="statusBar">Натиснете Стартирай</div>
+    </div>
+
+    <div class="camera-section" id="cameraSection">
+      <img class="camera-feed" id="cameraFeed" src="" alt="Camera">
+    </div>
+
+    <div class="color-display">
+      <div class="color-swatch" id="colorSwatch" style="background:#444"></div>
+      <div class="color-info">
+        <div class="color-name" id="colorName">—</div>
+        <div class="color-aroma" id="colorAroma">Покажете цветен обект</div>
+        <div class="color-values" id="colorValues"></div>
+      </div>
+    </div>
+
+    <div class="stability-section" id="stabilitySection">
+      <div class="stability-label" id="stabilityLabel">Разпознава се</div>
+      <div class="stability-bar"><div class="stability-fill" id="stabilityFill"></div></div>
+    </div>
+
+    <div class="palette-section">
+      <div class="palette-title">Цветова палитра</div>
+      <div class="palette-grid">
+        <div class="palette-item" id="pal-1"><div class="palette-dot" style="background:#9b59b6"></div><div class="palette-name">Лилав</div><div class="palette-aroma">→ Lavender</div></div>
+        <div class="palette-item" id="pal-2"><div class="palette-dot" style="background:#f1c40f"></div><div class="palette-name">Жълт</div><div class="palette-aroma">→ Lemon</div></div>
+        <div class="palette-item" id="pal-3"><div class="palette-dot" style="background:#ecf0f1;border:1px solid #ccc"></div><div class="palette-name">Бял</div><div class="palette-aroma">→ Frankincense</div></div>
+        <div class="palette-item" id="pal-4"><div class="palette-dot" style="background:#2ecc71"></div><div class="palette-name">Зелен</div><div class="palette-aroma">→ Peppermint</div></div>
+        <div class="palette-item" id="pal-5"><div class="palette-dot" style="background:#e74c3c"></div><div class="palette-name">Червен</div><div class="palette-aroma">→ Rose</div></div>
+        <div class="palette-item" id="pal-6"><div class="palette-dot" style="background:#3498db"></div><div class="palette-name">Син</div><div class="palette-aroma">→ Eucalyptus</div></div>
+        <div class="palette-item" id="pal-7"><div class="palette-dot" style="background:#795548"></div><div class="palette-name">Кафяв</div><div class="palette-aroma">→ Grapefruit</div></div>
+        <div class="palette-item" id="pal-8"><div class="palette-dot" style="background:#212121"></div><div class="palette-name">Тъмен</div><div class="palette-aroma">→ Cinnamon</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const root = document.documentElement;
+const savedTheme = localStorage.getItem('synapse-theme') || 'dark';
+root.setAttribute('data-theme', savedTheme);
+document.getElementById('themeIcon').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+document.getElementById('themeToggle').addEventListener('click', () => {
+  const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  root.setAttribute('data-theme', next);
+  document.getElementById('themeIcon').textContent = next === 'dark' ? '☀️' : '🌙';
+  localStorage.setItem('synapse-theme', next);
+});
+
+let detecting = false, cameraVisible = false;
+let pollInterval = null, frameInterval = null;
+
+const COLOR_TO_DIFFUSER = {
+  'Червен':5, 'Оранжев':2, 'Жълт':2, 'Зелен':4,
+  'Син':6, 'Лилав':1, 'Бял':3, 'Кафяв':7, 'Тъмен':8
+};
+
+async function toggleDetection() {
+  const btn = document.getElementById('btnDetect');
+  if (!detecting) {
+    await fetch('/api/color/start', { method: 'POST' });
+    detecting = true;
+    btn.textContent = '■ Спри';
+    btn.classList.add('running');
+    setStatus('🎨 Търси цвят...');
+    pollInterval = setInterval(updateStatus, 400);
+    if (cameraVisible) startFramePolling();
+  } else {
+    await fetch('/api/color/stop', { method: 'POST' });
+    detecting = false;
+    btn.textContent = '▶ Стартирай';
+    btn.classList.remove('running');
+    setStatus('Спряно');
+    clearInterval(pollInterval);
+    stopFramePolling();
+    clearUI();
+  }
+}
+
+function toggleCamera() {
+  cameraVisible = !cameraVisible;
+  document.getElementById('cameraSection').classList.toggle('visible', cameraVisible);
+  const btn = document.getElementById('btnCamera');
+  btn.classList.toggle('active', cameraVisible);
+  btn.textContent = cameraVisible ? '📷 Скрий камера' : '📷 Покажи камера';
+  if (cameraVisible && detecting) startFramePolling();
+  else stopFramePolling();
+}
+
+function startFramePolling() {
+  if (frameInterval) return;
+  frameInterval = setInterval(updateFrame, 100);
+}
+function stopFramePolling() {
+  clearInterval(frameInterval);
+  frameInterval = null;
+}
+
+async function updateFrame() {
+  if (!detecting || !cameraVisible) return;
+  try {
+    const r = await fetch('/api/color/frame?t=' + Date.now());
+    if (r.status === 204) return;
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const img = document.getElementById('cameraFeed');
+    const old = img.src;
+    img.src = url;
+    if (old.startsWith('blob:')) URL.revokeObjectURL(old);
+  } catch(e) {}
+}
+
+async function updateStatus() {
+  try {
+    const r = await fetch('/api/color/status');
+    const d = await r.json();
+    renderStatus(d);
+  } catch(e) {}
+}
+
+function renderStatus(d) {
+  // Статус
+  if (d.status === 'active') setStatus(`✅ Активен: ${d.active_color}`);
+  else if (d.status === 'grace') setStatus(`⏳ Grace period: ${d.grace_remaining}с`);
+  else if (d.current_color) setStatus(`🎨 Вижда: ${d.current_color.name}`);
+  else setStatus('🎨 Търси цвят...');
+
+  // Цветен swatch
+  if (d.current_color) {
+    document.getElementById('colorSwatch').style.background = d.current_color.hex;
+    document.getElementById('colorName').textContent = d.current_color.name;
+    document.getElementById('colorAroma').textContent = '→ ' + d.current_color.aroma;
+    if (d.current_color.h !== undefined) {
+      document.getElementById('colorValues').textContent =
+        `H:${Math.round(d.current_color.h)} S:${Math.round(d.current_color.s)} V:${Math.round(d.current_color.v)}`;
+    }
+  } else {
+    document.getElementById('colorSwatch').style.background = '#444';
+    document.getElementById('colorName').textContent = '—';
+    document.getElementById('colorAroma').textContent = 'Покажете цветен обект';
+    document.getElementById('colorValues').textContent = '';
+  }
+
+  // Стабилност
+  if (d.stable_color && d.status === 'running') {
+    document.getElementById('stabilitySection').classList.add('visible');
+    document.getElementById('stabilityLabel').textContent = `Стабилизира се: ${d.stable_color}`;
+    document.getElementById('stabilityFill').style.width = d.stability_pct + '%';
+  } else {
+    document.getElementById('stabilitySection').classList.remove('visible');
+  }
+
+  // Палитра
+  for (let i = 1; i <= 8; i++) {
+    document.getElementById('pal-' + i).classList.remove('active-color', 'triggered');
+  }
+  if (d.current_color) {
+    const diffuser = d.current_color.diffuser;
+    if (diffuser) document.getElementById('pal-' + diffuser)?.classList.add('active-color');
+  }
+  if (d.active_diffuser) {
+    document.getElementById('pal-' + d.active_diffuser)?.classList.add('triggered');
+  }
+}
+
+function clearUI() {
+  document.getElementById('colorSwatch').style.background = '#444';
+  document.getElementById('colorName').textContent = '—';
+  document.getElementById('colorAroma').textContent = 'Покажете цветен обект';
+  document.getElementById('stabilitySection').classList.remove('visible');
+  for (let i = 1; i <= 8; i++) {
+    document.getElementById('pal-' + i)?.classList.remove('active-color', 'triggered');
+  }
+}
+
+function setStatus(msg) { document.getElementById('statusBar').textContent = msg; }
+
+window.addEventListener('beforeunload', () => {
+  if (detecting) fetch('/api/color/stop', { method: 'POST' });
+});
+</script>
+</body>
+</html>

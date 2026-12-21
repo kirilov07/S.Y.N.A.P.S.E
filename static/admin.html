@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="bg" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админ - S.Y.N.A.P.S.E</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/sidebar.css">
+  <style>
+    .admin-wrap { padding: 1.5rem; max-width: 1200px; margin: 0 auto; overflow-y: auto; height: calc(100dvh - 80px); }
+    .admin-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .admin-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; }
+    .admin-card h2 { font-size: 1.1rem; margin-bottom: 0.75rem; }
+    .admin-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .admin-table th, .admin-table td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .badge { display: inline-block; padding: 0.15rem 0.45rem; border-radius: 6px; font-size: 0.75rem; background: rgba(129,140,248,0.2); }
+    .badge-warn { background: rgba(251,146,60,0.25); }
+    .badge-you { background: rgba(74,222,128,0.2); }
+    .mono { font-family: ui-monospace, monospace; font-size: 0.8rem; word-break: break-all; }
+    .admin-meta { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem; }
+    .admin-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+    .admin-btn {
+      font-size: 0.72rem; padding: 0.25rem 0.5rem; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--bg-secondary);
+      color: var(--text-primary); cursor: pointer;
+    }
+    .admin-btn:hover { border-color: var(--accent); }
+    .admin-btn.danger { border-color: rgba(248,113,113,0.5); color: #f87171; }
+    .admin-btn.active { background: rgba(129,140,248,0.25); border-color: var(--accent); }
+    .admin-toggle { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; }
+    .admin-toggle input { accent-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <a href="/" class="back-button" aria-label="Назад">←</a>
+      <div class="logo">S.Y.N.A.P.S.<span>E</span> <span style="font-size:0.7em;opacity:0.7">Admin</span></div>
+    </header>
+
+    <section class="admin-wrap">
+      <p class="admin-meta" id="meta">Зареждане...</p>
+      <div class="admin-grid">
+        <div class="admin-card" style="grid-column: 1 / -1;">
+          <h2>Потребители</h2>
+          <table class="admin-table" id="usersTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Потребител</th>
+                <th>2FA</th>
+                <th>Admin</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="admin-card" style="grid-column: 1 / -1;">
+          <h2>Активни сесии</h2>
+          <table class="admin-table" id="sessionsTable">
+            <thead>
+              <tr>
+                <th>Потребител</th>
+                <th>IP</th>
+                <th>Последно</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="admin-card" style="grid-column: 1 / -1;">
+          <h2>2FA / вход (последни събития)</h2>
+          <table class="admin-table" id="eventsTable">
+            <thead><tr><th>Време</th><th>Потребител</th><th>Събитие</th><th>Детайли</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="admin-card">
+          <h2>Разпрашители (1–9)</h2>
+          <table class="admin-table" id="diffusersTable">
+            <thead><tr><th>#</th><th>Състояние</th><th>Ниво</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+  let currentUserId = null;
+
+  function setMeta(msg) {
+    document.getElementById('meta').textContent = msg;
+  }
+
+  async function patchUser(userId, body) {
+    const r = await fetch(`/api/admin/users/${userId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Грешка');
+    return d;
+  }
+
+  async function revokeSession(sessionId) {
+    if (!confirm('Изгони тази сесия? Потребителят ще трябва да влезе отново.')) return;
+    const r = await fetch(`/api/admin/sessions/${sessionId}/revoke`, { method: 'POST' });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Грешка');
+    await load();
+  }
+
+  async function kickUser(userId, username) {
+    if (!confirm(`Изгони всички сесии на ${username}?`)) return;
+    const r = await fetch(`/api/admin/users/${userId}/kick-sessions`, { method: 'POST' });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Грешка');
+    setMeta(`Изгонени ${d.revoked} сесии за ${username}`);
+    await load();
+  }
+
+  async function load() {
+    const meta = document.getElementById('meta');
+    try {
+      const r = await fetch('/api/admin/overview');
+      const d = await r.json();
+      if (!r.ok) {
+        meta.textContent = d.error || 'Нямате достъп';
+        if (r.status === 403) window.location.href = '/';
+        return;
+      }
+      currentUserId = d.current_user_id;
+      meta.textContent = `Twilio: ${d.twilio_configured ? 'конфигуриран' : 'липсва'} · обновено ${new Date().toLocaleTimeString('bg-BG')}`;
+
+      const ut = document.querySelector('#usersTable tbody');
+      ut.innerHTML = d.users.map(u => {
+        const isSelf = u.id === currentUserId;
+        const selfTag = isSelf ? ' <span class="badge badge-you">вие</span>' : '';
+        return `<tr data-user-id="${u.id}">
+          <td>${u.id}</td>
+          <td>${u.username}${selfTag}<br><small>${u.full_name || ''}</small><br><small class="mono">${u.phone || u.email || ''}</small></td>
+          <td>
+            <label class="admin-toggle">
+              <input type="checkbox" data-flag="twofa" ${u.twofa_enabled ? 'checked' : ''}>
+              ${u.twofa_enabled ? 'вкл' : 'изкл'}
+            </label>
+          </td>
+          <td>
+            <label class="admin-toggle">
+              <input type="checkbox" data-flag="admin" ${u.is_admin ? 'checked' : ''} ${isSelf ? 'disabled title="Не можете да махнете admin от себе си"' : ''}>
+              ${u.is_admin ? 'admin' : '—'}
+            </label>
+          </td>
+          <td class="admin-actions">
+            <button type="button" class="admin-btn danger" data-kick="${u.id}" data-username="${u.username}" ${isSelf ? 'disabled' : ''}>Изгони всички сесии</button>
+          </td>
+        </tr>`;
+      }).join('');
+
+      ut.querySelectorAll('input[data-flag]').forEach(inp => {
+        inp.addEventListener('change', async () => {
+          const row = inp.closest('tr');
+          const userId = parseInt(row.dataset.userId, 10);
+          const flag = inp.dataset.flag;
+          const body = flag === 'admin' ? { is_admin: inp.checked } : { twofa_enabled: inp.checked };
+          try {
+            await patchUser(userId, body);
+            setMeta('Запазено.');
+            await load();
+          } catch (e) {
+            inp.checked = !inp.checked;
+            alert(e.message);
+          }
+        });
+      });
+
+      ut.querySelectorAll('[data-kick]').forEach(btn => {
+        btn.addEventListener('click', () => kickUser(parseInt(btn.dataset.kick, 10), btn.dataset.username));
+      });
+
+      const st = document.querySelector('#sessionsTable tbody');
+      st.innerHTML = d.sessions.map(s => `<tr>
+        <td>${s.username}${s.is_current ? ' <span class="badge badge-you">тази сесия</span>' : ''}</td>
+        <td class="mono">${s.ip || '—'}</td>
+        <td class="mono">${s.last_seen}</td>
+        <td>
+          ${s.is_current ? '' : `<button type="button" class="admin-btn danger" data-revoke="${s.id}">Изгони</button>`}
+        </td>
+      </tr>`).join('') || '<tr><td colspan="4">Няма активни сесии</td></tr>';
+
+      st.querySelectorAll('[data-revoke]').forEach(btn => {
+        btn.addEventListener('click', () => revokeSession(parseInt(btn.dataset.revoke, 10)));
+      });
+
+      const et = document.querySelector('#eventsTable tbody');
+      et.innerHTML = d.events.map(e => {
+        let det = '';
+        if (e.details) {
+          if (e.details.code) det += `код: <b>${e.details.code}</b> `;
+          if (e.details.channel) det += `канал: ${e.details.channel} `;
+          if (e.details.sms_error) det += `<span class="badge-warn">${e.details.sms_error}</span>`;
+          if (e.details.is_admin !== undefined && e.details.is_admin !== null) det += `admin→${e.details.is_admin} `;
+          if (e.details.twofa_enabled !== undefined && e.details.twofa_enabled !== null) det += `2fa→${e.details.twofa_enabled} `;
+          if (e.details.revoked != null) det += `изгонени: ${e.details.revoked}`;
+        }
+        return `<tr>
+          <td class="mono">${e.created_at || ''}</td>
+          <td>${e.username || e.user_id || '—'}</td>
+          <td>${e.event_type}</td>
+          <td class="mono">${det || '—'}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="4">Няма събития</td></tr>';
+
+      const dt = document.querySelector('#diffusersTable tbody');
+      dt.innerHTML = d.diffusers.map(x => `<tr>
+        <td>${x.device_id}</td>
+        <td>${x.on ? 'ON' : 'OFF'}</td>
+        <td>${x.level != null ? x.level + '%' : '—'}</td>
+      </tr>`).join('');
+    } catch (err) {
+      meta.textContent = 'Грешка: ' + err.message;
+    }
+  }
+  load();
+  setInterval(load, 15000);
+  </script>
+</body>
+</html>

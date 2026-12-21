@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="bg" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Профил - S.Y.N.A.P.S.E</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/sidebar.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <a href="/" class="back-button" aria-label="Назад">←</a>
+      <div class="logo">S.Y.N.A.P.S.<span>E</span></div>
+      <div class="header-actions">
+        <button class="theme-toggle" id="themeToggle" hidden><span id="themeIcon">☀️</span></button>
+      </div>
+    </header>
+
+    <section class="profile-wrap">
+      <div class="profile-card">
+        <h1>За мен</h1>
+        <p class="profile-sub">Персонализирайте акаунта си, ароматите и настройките.</p>
+        <div class="auth-status" id="status"></div>
+        <p class="profile-hint" id="adminLink" style="display:none;"><a href="/admin">Админ панел</a></p>
+
+        <form class="auth-form profile-form" id="profileForm">
+          <h2 class="profile-section-title">Лична информация</h2>
+          <label>Име</label>
+          <input id="fullName" type="text" required>
+
+          <label>Потребител</label>
+          <input id="username" type="text" disabled>
+
+          <label>Email</label>
+          <input id="email" type="email">
+
+          <label>Телефон</label>
+          <input id="phone" type="text">
+
+          <label>Пол</label>
+          <select id="gender">
+            <option value="">— Не е избран —</option>
+            <option value="female">Жена</option>
+            <option value="male">Мъж</option>
+            <option value="other">Друго</option>
+            <option value="prefer_not">Предпочитам да не казвам</option>
+          </select>
+
+          <label>Хобита (разделени със запетая)</label>
+          <input id="hobbies" type="text" placeholder="напр. йога, четене, музика">
+
+          <label>За мен</label>
+          <textarea id="bio" rows="4" placeholder="Кратко описание..."></textarea>
+
+          <button class="btn-primary" type="submit">Запази профила</button>
+        </form>
+
+        <form class="auth-form profile-form" id="passwordForm">
+          <h2 class="profile-section-title">Парола</h2>
+          <p class="profile-hint" id="passwordHint"></p>
+          <label id="currentPwdLabel">Текуща парола</label>
+          <input id="currentPassword" type="password" autocomplete="current-password">
+          <label>Нова парола</label>
+          <input id="newPassword" type="password" required minlength="6" autocomplete="new-password">
+          <button class="btn-primary" type="submit">Смени паролата</button>
+        </form>
+
+        <div class="profile-form">
+          <h2 class="profile-section-title">Мои аромати (дифузери 1–8)</h2>
+          <p class="profile-hint">Промените се запазват за този акаунт и се виждат в Ръчен режим и Сценарий.</p>
+          <div class="aroma-edit-grid" id="aromaGrid"></div>
+          <button class="btn-secondary" type="button" id="saveAromasBtn">Запази аромати</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/static/js/aromas.js"></script>
+  <script>
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem('synapse-theme') || 'dark';
+  root.setAttribute('data-theme', savedTheme);
+  document.getElementById('themeIcon').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    document.getElementById('themeIcon').textContent = next === 'dark' ? '☀️' : '🌙';
+    localStorage.setItem('synapse-theme', next);
+  });
+
+  const DEFAULT = SynapseAromas.DEFAULT;
+  let profileData = null;
+
+  function setStatus(msg, ok) {
+    const el = document.getElementById('status');
+    el.textContent = msg;
+    el.style.color = ok === false ? '#f87171' : '';
+  }
+
+  function buildAromaGrid() {
+    const grid = document.getElementById('aromaGrid');
+    grid.innerHTML = '';
+    for (let i = 1; i <= 8; i++) {
+      const row = document.createElement('div');
+      row.className = 'aroma-edit-row';
+      row.innerHTML = `
+        <span class="aroma-edit-num">${i}</span>
+        <span class="aroma-edit-default">${DEFAULT[i]}</span>
+        <input type="text" data-diffuser="${i}" value="${SynapseAromas.get(i)}" placeholder="${DEFAULT[i]}">
+      `;
+      grid.appendChild(row);
+    }
+  }
+
+  async function loadProfile() {
+    await SynapseAromas.load();
+    try {
+      const me = await fetch('/api/auth/me');
+      const meData = await me.json();
+      if (me.ok && meData.is_admin) {
+        document.getElementById('adminLink').style.display = 'block';
+      }
+    } catch (_) {}
+    const r = await fetch('/api/profile');
+    const d = await r.json();
+    if (!r.ok) { window.location.href = '/login'; return; }
+    profileData = d.profile;
+    document.getElementById('fullName').value = profileData.full_name || '';
+    document.getElementById('username').value = profileData.username || '';
+    document.getElementById('email').value = profileData.email || '';
+    document.getElementById('phone').value = profileData.phone || '';
+    document.getElementById('gender').value = profileData.gender || '';
+    document.getElementById('hobbies').value = (profileData.hobbies || []).join(', ');
+    document.getElementById('bio').value = profileData.bio || '';
+
+    const hint = document.getElementById('passwordHint');
+    if (profileData.has_google) {
+      hint.textContent = 'Google акаунт: може да зададете парола без текуща (оставете празно).';
+      document.getElementById('currentPwdLabel').textContent = 'Текуща парола (по избор)';
+      document.getElementById('currentPassword').removeAttribute('required');
+    } else {
+      hint.textContent = 'Въведете текущата и новата парола.';
+    }
+    buildAromaGrid();
+  }
+
+  document.getElementById('profileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    setStatus('Запазване...', true);
+    const hobbies = document.getElementById('hobbies').value.split(',').map(s => s.trim()).filter(Boolean);
+    const payload = {
+      full_name: document.getElementById('fullName').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      gender: document.getElementById('gender').value,
+      hobbies,
+      bio: document.getElementById('bio').value.trim()
+    };
+    const r = await fetch('/api/profile', {
+      method: 'PATCH',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const d = await r.json();
+    if (!r.ok) { setStatus(d.error || 'Грешка', false); return; }
+    setStatus('✓ Профилът е запазен', true);
+  });
+
+  document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    setStatus('Смяна на парола...', true);
+    const r = await fetch('/api/profile/password', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        current_password: document.getElementById('currentPassword').value,
+        new_password: document.getElementById('newPassword').value
+      })
+    });
+    const d = await r.json();
+    if (!r.ok) { setStatus(d.error || 'Грешка', false); return; }
+    document.getElementById('currentPassword').value = '';
+    document.getElementById('newPassword').value = '';
+    setStatus('✓ Паролата е сменена', true);
+  });
+
+  document.getElementById('saveAromasBtn').addEventListener('click', async () => {
+    setStatus('Запазване на аромати...', true);
+    try {
+      for (const inp of document.querySelectorAll('#aromaGrid input[data-diffuser]')) {
+        const id = parseInt(inp.dataset.diffuser, 10);
+        await SynapseAromas.save(id, inp.value.trim());
+      }
+      buildAromaGrid();
+      setStatus('✓ Ароматите са запазени за акаунта', true);
+    } catch (err) {
+      setStatus(err.message, false);
+    }
+  });
+
+  loadProfile();
+  </script>
+  <script src="/static/js/sidebar.js"></script>
+</body>
+</html>

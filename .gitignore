@@ -1,0 +1,24 @@
+# Secrets & local data
+.env
+users.db
+*.db
+levels.json
+
+# Python
+__pycache__/
+*.pyc
+venv/
+
+# Large install files (Jetson wheels / CUDA libs) — too big for GitHub
+*.whl
+*.deb
+*.tar.xz
+libcudss-*/
+
+# Model weights (Ultralytics downloads these automatically)
+*.pt
+
+# Misc
+test.jpg
+*~
+=*

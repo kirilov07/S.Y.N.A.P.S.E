@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S.Y.N.A.P.S.E — Offline</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: "Times New Roman", Times, serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: #ffffff;
+      background: #0a0a14;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.28;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    body::before {
+      top: -120px;
+      left: -100px;
+      background: #818cf8;
+    }
+
+    body::after {
+      bottom: -140px;
+      right: -80px;
+      background: #c084fc;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: min(520px, 100%);
+      padding: 40px 32px 32px;
+      border-radius: 28px;
+      text-align: center;
+      background: linear-gradient(145deg, rgba(20, 24, 54, 0.92), rgba(12, 14, 34, 0.82));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(129, 140, 248, 0.28);
+      background: rgba(129, 140, 248, 0.12);
+      color: #c7d2fe;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+    }
+
+    .icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 20px;
+      display: grid;
+      place-items: center;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(129, 140, 248, 0.22), rgba(192, 132, 252, 0.18));
+      border: 1px solid rgba(129, 140, 248, 0.25);
+      font-size: 2rem;
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 4vw, 1.75rem);
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 14px;
+    }
+
+    .lead {
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 1.05rem;
+      line-height: 1.65;
+      margin-bottom: 10px;
+    }
+
+    .hint {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 0.95rem;
+      line-height: 1.55;
+      margin-bottom: 28px;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      width: 100%;
+      max-width: 280px;
+      padding: 14px 22px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #818cf8 0%, #c084fc 100%);
+      box-shadow: 0 12px 32px rgba(129, 140, 248, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 36px rgba(129, 140, 248, 0.45);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .status {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.42);
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+    }
+
+    .pulse {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: #fbbf24;
+      vertical-align: middle;
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 32px 22px 24px; border-radius: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge">S.Y.N.A.P.S.E</div>
+    <div class="icon" aria-hidden="true">⚡</div>
+    <h1>Системата временно не е достъпна</h1>
+    <p class="lead">
+      Jetson устройството не е пуснато или все още се стартира.
+    </p>
+    <p class="hint">
+      Моля, включете го и опитайте отново след 1–2 минути.
+    </p>
+    <div class="actions">
+      <button type="button" onclick="location.reload()">Опитай отново</button>
+    </div>
+    <p class="status">
+      <span class="pulse"></span>
+      diplomaproject.synapse-direct.net
+    </p>
+  </main>
+  <script>
+    setTimeout(function () { location.reload(); }, 30000);
+  </script>
+</body>
+</html>

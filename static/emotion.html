@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="bg" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Емоция - S.Y.N.A.P.S.E</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<link rel="stylesheet" href="/static/css/sidebar.css">
+<link rel="stylesheet" href="/static/css/modes.css">
+<script src="/static/js/aromas.js"></script>
+<style>
+  .btn-start-detect {
+    display: flex; align-items: center; gap: 6px;
+    padding: clamp(8px, 1vh, 10px) clamp(14px, 1.6vw, 18px); border-radius: 50px;
+    background: var(--gradient-4); border: none; color: white;
+    font-family: "Times New Roman", Times, serif; font-size: clamp(0.72rem, 1.1vh, 0.85rem); font-weight: 700;
+    cursor: pointer; transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(16,185,129,0.25);
+  }
+  .btn-start-detect.running { background: linear-gradient(135deg, #f87171 0%, #ef4444 100%); }
+
+  .btn-camera-toggle {
+    display: flex; align-items: center; gap: 6px;
+    padding: clamp(8px, 1vh, 10px) clamp(12px, 1.4vw, 16px); border-radius: 50px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-family: "Times New Roman", Times, serif; font-size: clamp(0.68rem, 1vh, 0.8rem);
+    cursor: pointer; transition: all 0.3s ease;
+  }
+  .btn-camera-toggle.active { background: rgba(16,185,129,0.15); border-color: #10b981; color: #10b981; }
+
+  .camera-section { display: none; background: var(--bg-card); backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: clamp(12px, 1.5vh, 16px); overflow: hidden; }
+  .camera-section.visible { display: block; }
+  .camera-feed { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #000; }
+
+  .emotion-display {
+    background: var(--bg-card); backdrop-filter: blur(20px);
+    border: 1px solid var(--border); border-radius: clamp(12px, 1.5vh, 16px); padding: clamp(10px, 1.4vh, 14px);
+    display: flex; align-items: center; gap: clamp(10px, 1.4vw, 14px);
+  }
+  .emotion-badge {
+    width: clamp(48px, 6vh, 62px); height: clamp(48px, 6vh, 62px); border-radius: 50%;
+    background: var(--gradient-4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(1.2rem, 2.2vh, 1.5rem); color: white;
+    flex-shrink: 0;
+  }
+  .emotion-name { font-size: clamp(0.95rem, 1.6vh, 1.15rem); font-weight: 700; margin-bottom: 2px; }
+  .emotion-aroma { font-size: clamp(0.72rem, 1.1vh, 0.82rem); color: var(--text-secondary); }
+  .emotion-values { font-size: clamp(0.65rem, 0.95vh, 0.75rem); color: var(--text-tertiary); margin-top: 2px; }
+
+  .stability-section {
+    background: var(--bg-card); backdrop-filter: blur(20px);
+    border: 1px solid var(--border); border-radius: clamp(12px, 1.5vh, 16px); padding: clamp(8px, 1.2vh, 12px);
+    display: none;
+  }
+  .stability-section.visible { display: block; }
+  .stability-label { font-size: clamp(0.62rem, 0.95vh, 0.72rem); color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .stability-bar { width: 100%; height: clamp(5px, 0.7vh, 7px); background: var(--border); border-radius: 4px; overflow: hidden; }
+  .stability-fill { height: 100%; background: var(--gradient-4); border-radius: 4px; transition: width 0.25s ease; width: 0%; }
+
+  .palette-section {
+    background: var(--bg-card); backdrop-filter: blur(20px);
+    border: 1px solid var(--border); border-radius: clamp(12px, 1.5vh, 16px); padding: clamp(10px, 1.4vh, 14px);
+  }
+  .palette-title { font-size: clamp(0.68rem, 1vh, 0.78rem); font-weight: 700; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: clamp(6px, 0.8vh, 10px); }
+  .palette-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(5px, 0.7vh, 8px); }
+  .pal-item {
+    padding: clamp(6px, 0.9vh, 10px) clamp(4px, 0.6vw, 6px); border-radius: clamp(8px, 1vh, 10px);
+    background: var(--bg-secondary); border: 1px solid var(--border);
+    text-align: center; transition: all 0.3s ease; min-height: 0;
+  }
+  .pal-item.active { border-color: #10b981; }
+  .pal-item.triggered { border-color: var(--accent); background: rgba(129,140,248,0.12); }
+  .pal-emoji { font-size: clamp(1rem, 1.8vh, 1.25rem); margin-bottom: 2px; }
+  .pal-name  { font-size: clamp(0.62rem, 0.95vh, 0.72rem); font-weight: 700; margin-bottom: 1px; }
+  .pal-aroma { font-size: clamp(0.58rem, 0.85vh, 0.68rem); color: var(--text-secondary); }
+
+  @media (max-width: 768px) {
+    .palette-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="header">
+    <a href="/" class="back-button" aria-label="Назад">←</a>
+    <div class="logo">S.Y.N.A.P.S.<span>E</span></div>
+    <div class="header-actions">
+      <button class="theme-toggle" id="themeToggle" hidden><span id="themeIcon">☀️</span></button>
+    </div>
+  </header>
+
+  <section class="welcome">
+    <h1>Емоция</h1>
+    <p>Аромат според настроението (DeepFace — 7 емоции)</p>
+  </section>
+
+  <div class="emotion-layout">
+    <div class="action-bar">
+      <button class="btn-start-detect" id="btnDetect" onclick="toggleDetection()">▶ Стартирай</button>
+      <button class="btn-camera-toggle" id="btnCamera" onclick="toggleCamera()">📷 Покажи камера</button>
+      <div class="status-bar" id="statusBar">Натиснете Стартирай</div>
+    </div>
+
+    <div class="camera-section" id="cameraSection">
+      <img class="camera-feed" id="cameraFeed" src="" alt="Camera">
+    </div>
+
+    <div class="emotion-display">
+      <div class="emotion-badge" id="emotionBadge">🙂</div>
+      <div class="emotion-info">
+        <div class="emotion-name" id="emotionName">—</div>
+        <div class="emotion-aroma" id="emotionAroma">Покажете лице пред камерата</div>
+        <div class="emotion-values" id="emotionValues"></div>
+      </div>
+    </div>
+
+    <div class="stability-section" id="stabilitySection">
+      <div class="stability-label" id="stabilityLabel">Стабилизира се</div>
+      <div class="stability-bar"><div class="stability-fill" id="stabilityFill"></div></div>
+    </div>
+
+    <div class="palette-section">
+      <div class="palette-title">Емоции → дифузер</div>
+      <div class="palette-grid">
+        <div class="pal-item" id="emo-happy"><div class="pal-emoji">😄</div><div class="pal-name">Щастие</div><div class="pal-aroma">→ Lavender (1)</div></div>
+        <div class="pal-item" id="emo-neutral"><div class="pal-emoji">🙂</div><div class="pal-name">Неутрално</div><div class="pal-aroma">→ Lemon (2)</div></div>
+        <div class="pal-item" id="emo-sad"><div class="pal-emoji">😢</div><div class="pal-name">Тъга</div><div class="pal-aroma">→ Frankincense (3)</div></div>
+        <div class="pal-item" id="emo-surprise"><div class="pal-emoji">😮</div><div class="pal-name">Изненада</div><div class="pal-aroma">→ Peppermint (4)</div></div>
+        <div class="pal-item" id="emo-angry"><div class="pal-emoji">😠</div><div class="pal-name">Гняв</div><div class="pal-aroma">→ Rose (5)</div></div>
+        <div class="pal-item" id="emo-fear"><div class="pal-emoji">😨</div><div class="pal-name">Страх</div><div class="pal-aroma">→ Eucalyptus (6)</div></div>
+        <div class="pal-item" id="emo-disgust"><div class="pal-emoji">🤢</div><div class="pal-name">Отвращение</div><div class="pal-aroma">→ Grapefruit (7)</div></div>
+        <div class="pal-item" style="opacity:.6"><div class="pal-emoji">🧪</div><div class="pal-name">Дифузер 8</div><div class="pal-aroma">не се използва в този режим</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── Тема ── */
+const root = document.documentElement;
+const savedTheme = localStorage.getItem('synapse-theme') || 'dark';
+root.setAttribute('data-theme', savedTheme);
+document.getElementById('themeIcon').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+document.getElementById('themeToggle').addEventListener('click', () => {
+  const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  root.setAttribute('data-theme', next);
+  document.getElementById('themeIcon').textContent = next === 'dark' ? '☀️' : '🌙';
+  localStorage.setItem('synapse-theme', next);
+});
+
+let detecting = false, cameraVisible = false;
+let pollInterval = null, frameInterval = null;
+
+const EMOJI = { happy:'😄', neutral:'🙂', sad:'😢', surprise:'😮', angry:'😠', fear:'😨', disgust:'🤢' };
+const EMO_BG = { happy:'Щастие', neutral:'Неутрално', sad:'Тъга', surprise:'Изненада', angry:'Гняв', fear:'Страх', disgust:'Отвращение' };
+const EMO_TO_DIFF = {
+  happy: 1, neutral: 2, sad: 3, surprise: 4, angry: 5, fear: 6, disgust: 7
+};
+function emoAromaLabel(emo) {
+  const id = EMO_TO_DIFF[emo];
+  return id ? `${SynapseAromas.get(id)} (${id})` : '—';
+}
+function refreshEmoPalette() {
+  Object.entries(EMO_TO_DIFF).forEach(([emo, id]) => {
+    const el = document.querySelector('#emo-' + emo + ' .pal-aroma');
+    if (el) el.textContent = '→ ' + SynapseAromas.get(id) + ' (' + id + ')';
+  });
+}
+SynapseAromas.load().then(refreshEmoPalette);
+
+async function toggleDetection() {
+  const btn = document.getElementById('btnDetect');
+  if (!detecting) {
+    try {
+      await fetch('/api/emotion/start', { method: 'POST' });
+      detecting = true;
+      btn.textContent = '■ Спри';
+      btn.classList.add('running');
+      setStatus('🙂 Търси лице и емоция...');
+      pollInterval = setInterval(updateStatus, 400);
+      if (cameraVisible) startFramePolling();
+    } catch (e) {
+      setStatus('Грешка при стартиране');
+    }
+  } else {
+    try { await fetch('/api/emotion/stop', { method: 'POST' }); } catch(e) {}
+    detecting = false;
+    btn.textContent = '▶ Стартирай';
+    btn.classList.remove('running');
+    setStatus('Спряно');
+    clearInterval(pollInterval);
+    pollInterval = null;
+    stopFramePolling();
+    clearUI();
+  }
+}
+
+function toggleCamera() {
+  cameraVisible = !cameraVisible;
+  document.getElementById('cameraSection').classList.toggle('visible', cameraVisible);
+  const btn = document.getElementById('btnCamera');
+  btn.classList.toggle('active', cameraVisible);
+  btn.textContent = cameraVisible ? '📷 Скрий камера' : '📷 Покажи камера';
+  if (cameraVisible && detecting) startFramePolling();
+  else stopFramePolling();
+}
+
+function startFramePolling() {
+  if (frameInterval) return;
+  frameInterval = setInterval(updateFrame, 250); // ~4 FPS
+}
+function stopFramePolling() {
+  clearInterval(frameInterval);
+  frameInterval = null;
+}
+
+async function updateFrame() {
+  if (!detecting || !cameraVisible) return;
+  try {
+    const r = await fetch('/api/emotion/frame?t=' + Date.now());
+    if (r.status === 204) return;
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const img = document.getElementById('cameraFeed');
+    const old = img.src;
+    img.src = url;
+    if (old.startsWith('blob:')) URL.revokeObjectURL(old);
+  } catch(e) {}
+}
+
+async function updateStatus() {
+  try {
+    const r = await fetch('/api/emotion/status');
+    const d = await r.json();
+    renderStatus(d);
+  } catch(e) {}
+}
+
+function renderStatus(d) {
+  if (d.status === 'active') setStatus(`✅ Активен: ${EMO_BG[d.active_emotion] || d.active_emotion}`);
+  else if (d.status === 'grace') setStatus(`⏳ Grace period: ${d.grace_remaining}с`);
+  else setStatus('🙂 Търси лице и емоция...');
+
+  // current emotion
+  if (d.current_emotion && d.current_emotion.emotion) {
+    const emo = d.current_emotion.emotion;
+    document.getElementById('emotionBadge').textContent = EMOJI[emo] || '🙂';
+    document.getElementById('emotionName').textContent = EMO_BG[emo] || emo;
+    document.getElementById('emotionAroma').textContent = '→ ' + emoAromaLabel(emo);
+    document.getElementById('emotionValues').textContent = `Увереност: ${d.current_emotion.confidence}%`;
+  } else {
+    document.getElementById('emotionBadge').textContent = '🙂';
+    document.getElementById('emotionName').textContent = '—';
+    document.getElementById('emotionAroma').textContent = 'Покажете лице пред камерата';
+    document.getElementById('emotionValues').textContent = '';
+  }
+
+  // stability
+  if (d.stable_emotion && d.status === 'running') {
+    document.getElementById('stabilitySection').classList.add('visible');
+    document.getElementById('stabilityLabel').textContent = `Стабилизира се: ${EMO_BG[d.stable_emotion] || d.stable_emotion}`;
+    document.getElementById('stabilityFill').style.width = d.stability_pct + '%';
+  } else {
+    document.getElementById('stabilitySection').classList.remove('visible');
+    document.getElementById('stabilityFill').style.width = '0%';
+  }
+
+  // palette highlighting
+  ['happy','neutral','sad','surprise','angry','fear','disgust'].forEach(k => {
+    document.getElementById('emo-' + k)?.classList.remove('active','triggered');
+  });
+  if (d.current_emotion?.emotion) document.getElementById('emo-' + d.current_emotion.emotion)?.classList.add('active');
+  if (d.active_emotion) document.getElementById('emo-' + d.active_emotion)?.classList.add('triggered');
+}
+
+function clearUI() {
+  document.getElementById('emotionBadge').textContent = '🙂';
+  document.getElementById('emotionName').textContent = '—';
+  document.getElementById('emotionAroma').textContent = 'Покажете лице пред камерата';
+  document.getElementById('emotionValues').textContent = '';
+  document.getElementById('stabilitySection').classList.remove('visible');
+  document.getElementById('stabilityFill').style.width = '0%';
+  ['happy','neutral','sad','surprise','angry','fear','disgust'].forEach(k => {
+    document.getElementById('emo-' + k)?.classList.remove('active','triggered');
+  });
+}
+
+function setStatus(msg) { document.getElementById('statusBar').textContent = msg; }
+
+window.addEventListener('beforeunload', () => {
+  if (detecting) fetch('/api/emotion/stop', { method: 'POST' });
+});
+</script>
+<script src="/static/js/sidebar.js"></script>
+</body>
+</html>
+

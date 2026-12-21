@@ -1,0 +1,15 @@
+[Unit]
+Description=Cloudflare Tunnel for Synapse
+After=network-online.target synapse.service
+Wants=network-online.target
+Requires=synapse.service
+
+[Service]
+Type=simple
+EnvironmentFile=/home/k3/.cloudflared/tunnel.env
+ExecStart=/home/k3/.local/bin/cloudflared tunnel run --token ${TUNNEL_TOKEN}
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

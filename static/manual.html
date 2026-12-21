@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="bg" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Ръчен режим - S.Y.N.A.P.S.E</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<link rel="stylesheet" href="/static/css/sidebar.css">
+<link rel="stylesheet" href="/static/css/modes.css">
+<script src="/static/js/aromas.js"></script>
+</head>
+<body>
+
+<div class="container">
+
+  <header class="header">
+    <a href="/" class="back-button" aria-label="Назад към менюто">
+      <span>←</span>
+    </a>
+    <div class="logo">S.Y.N.A.P.S.<span>E</span></div>
+    <div class="header-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Превключи тема" hidden>
+        <span id="themeIcon">☀️</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="welcome">
+    <h1>Ръчен режим</h1>
+    <p>Натиснете бутон, за да активирате разпрашител</p>
+  </section>
+
+  <div class="diffuser-grid">
+
+    <button class="diffuser-btn card-enter" style="--card-index:0" data-id="1" onclick="toggleDiffuser(1)">
+      <span class="edit-aroma-btn" role="button" tabindex="0" onclick="openRenameModal(event, 1)" onkeydown="handleEditKey(event, 1)" title="Преименувай аромат">✎</span>
+      <div class="diffuser-percentage">100%</div>
+      <div class="diffuser-number">1</div>
+      <div class="diffuser-name">Lavender</div>
+      <div class="diffuser-status">Изключен</div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+    </button>
+
+    <button class="diffuser-btn card-enter" style="--card-index:1" data-id="2" onclick="toggleDiffuser(2)">
+      <span class="edit-aroma-btn" role="button" tabindex="0" onclick="openRenameModal(event, 2)" onkeydown="handleEditKey(event, 2)" title="Преименувай аромат">✎</span>
+      <div class="diffuser-percentage">100%</div>
+      <div class="diffuser-number">2</div>
+      <div class="diffuser-name">Lemon</div>
+      <div class="diffuser-status">Изключен</div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+    </button>
+
+    <button class="diffuser-btn card-enter" style="--card-index:2" data-id="3" onclick="toggleDiffuser(3)">
+      <span class="edit-aroma-btn" role="button" tabindex="0" onclick="openRenameModal(event, 3)" onkeydown="handleEditKey(event, 3)" title="Преименувай аромат">✎</span>
+      <div class="diffuser-percentage">100%</div>
+      <div class="diffuser-number">3</div>
+      <div class="diffuser-name">Frankincense</div>
+      <div class="diffuser-status">Изключен</div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+    </button>
+
+    <button class="diffuser-btn card-enter" style="--card-index:3" data-id="4" onclick="toggleDiffuser(4)">
+      <span class="edit-aroma-btn" role="button" tabindex="0" onclick="openRenameModal(event, 4)" onkeydown="handleEditKey(event, 4)" title="Преименувай аромат">✎</span>
+      <div class="diffuser-percentage">100%</div>
+      <div class="diffuser-number">4</div>
+      <div class="diffuser-name">Peppermint</div>
+      <div class="diffuser-status">Изключен</div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+    </button>
+
+    <button class="diffuser-btn card-enter" style="--card-index:4" data-id="5" onclick="toggleDiffuser(5)">
+      <span class="edit-aroma-btn" role="button" tabindex="0" onclick="openRenameModal(event, 5)" onkeydown="handleEditKey(event, 5)" title="Преименувай аромат">✎</span>
+      <div class="diffuser-percentage">100%</div>
+      <div class="diffuser-number">5</div>
+      <div class="diffuser-name">Rose</div>
+      <div class="diffuser-status">Изключен</div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+    </button>
+
+    <button class="diffuser-btn card-enter" style="--card-index:5" data-id="6" onclick="toggleDiffuser(6)">
+      <span class="edit-aroma-btn" role="button" tabindex="0" onclick="openRenameModal(event, 6)" onkeydown="handleEditKey(event, 6)" title="Преименувай аромат">✎</span>
+      <div class="diffuser-percentage">100%</div>
+      <div class="diffuser-number">6</div>
+      <div class="diffuser-name">Eucalyptus</div>
+      <div class="diffuser-status">Изключен</div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+    </button>
+
+    <button class="diffuser-btn card-enter" style="--card-index:6" data-id="7" onclick="toggleDiffuser(7)">
+      <span class="edit-aroma-btn" role="button" tabindex="0" onclick="openRenameModal(event, 7)" onkeydown="handleEditKey(event, 7)" title="Преименувай аромат">✎</span>
+      <div class="diffuser-percentage">100%</div>
+      <div class="diffuser-number">7</div>
+      <div class="diffuser-name">Grapefruit</div>
+      <div class="diffuser-status">Изключен</div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+    </button>
+
+    <button class="diffuser-btn card-enter" style="--card-index:7" data-id="8" onclick="toggleDiffuser(8)">
+      <span class="edit-aroma-btn" role="button" tabindex="0" onclick="openRenameModal(event, 8)" onkeydown="handleEditKey(event, 8)" title="Преименувай аромат">✎</span>
+      <div class="diffuser-percentage">100%</div>
+      <div class="diffuser-number">8</div>
+      <div class="diffuser-name">Cinnamon</div>
+      <div class="diffuser-status">Изключен</div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+    </button>
+
+  </div>
+
+  <button class="fan-btn" data-id="9" onclick="toggleDiffuser(9)">
+    <span class="fan-icon">🌀</span>
+    <span class="fan-text">Вентилатор</span>
+    <span class="fan-status">Изключен</span>
+  </button>
+
+  <div class="action-bar">
+    <button class="reset-btn" onclick="openResetModal()">
+      <span>⟳</span> Презареди
+    </button>
+    <div class="status-bar" id="statusBar">Готов за команди</div>
+  </div>
+
+</div>
+
+<!-- Rename Aroma Modal -->
+<div class="modal-overlay" id="renameModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="renameTitle">Преименувай аромат</h2>
+      <button class="modal-close" onclick="closeRenameModal()">×</button>
+    </div>
+    <p class="modal-description">Въведете персонално име за този разпрашител</p>
+    <input id="renameInput" class="rename-input" type="text" maxlength="40" placeholder="Напр. Sweet Cinnamon">
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="resetAromaName()">По подразбиране</button>
+      <button class="btn-secondary" onclick="closeRenameModal()">Отказ</button>
+      <button class="btn-primary" onclick="saveAromaName()">Запази</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset Modal -->
+<div class="modal-overlay" id="resetModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Презареждане на разпрашители</h2>
+      <button class="modal-close" onclick="closeResetModal()">×</button>
+    </div>
+    <p class="modal-description">Маркирайте кои разпрашители са презаредени с течност</p>
+    
+    <div class="reset-grid" id="resetGrid">
+      <!-- Попълва се от JS -->
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="selectAllReset()">Избери всички</button>
+      <button class="btn-secondary" onclick="closeResetModal()">Отказ</button>
+      <button class="btn-primary" onclick="confirmReset()">Презареди избраните</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const themeToggle = document.getElementById('themeToggle');
+const themeIcon = document.getElementById('themeIcon');
+const root = document.documentElement;
+
+const savedTheme = localStorage.getItem('synapse-theme') || 'dark';
+root.setAttribute('data-theme', savedTheme);
+themeIcon.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+themeToggle.addEventListener('click', () => {
+  const current = root.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  root.setAttribute('data-theme', next);
+  themeIcon.textContent = next === 'dark' ? '☀️' : '🌙';
+  localStorage.setItem('synapse-theme', next);
+});
+
+const states = {1:false, 2:false, 3:false, 4:false, 5:false, 6:false, 7:false, 8:false, 9:false};
+const DEFAULT_AROMA_NAMES = SynapseAromas.DEFAULT;
+let renameTargetId = null;
+
+function getAromaName(id) {
+  return SynapseAromas.get(id);
+}
+
+function renderAromaNames() {
+  for (let i = 1; i <= 8; i++) {
+    const btn = document.querySelector(`.diffuser-btn[data-id="${i}"]`);
+    const nameEl = btn?.querySelector('.diffuser-name');
+    if (nameEl) nameEl.textContent = getAromaName(i);
+  }
+}
+
+function handleEditKey(event, id) {
+  if (event.key === 'Enter' || event.key === ' ') {
+    openRenameModal(event, id);
+  }
+}
+
+function openRenameModal(event, id) {
+  event.stopPropagation();
+  event.preventDefault();
+  renameTargetId = id;
+  document.getElementById('renameTitle').textContent = `Преименувай аромат ${id}`;
+  const input = document.getElementById('renameInput');
+  input.value = getAromaName(id);
+  document.getElementById('renameModal').classList.add('open');
+  setTimeout(() => input.focus(), 50);
+}
+
+function closeRenameModal() {
+  renameTargetId = null;
+  document.getElementById('renameModal').classList.remove('open');
+}
+
+async function saveAromaName() {
+  if (!renameTargetId) return;
+  const raw = document.getElementById('renameInput').value || '';
+  const value = raw.trim();
+  try {
+    await SynapseAromas.save(renameTargetId, value);
+    renderAromaNames();
+    document.getElementById('statusBar').textContent = `✓ Запазено име за разпрашител ${renameTargetId} (акаунт)`;
+    closeRenameModal();
+  } catch (e) {
+    document.getElementById('statusBar').textContent = 'Грешка: ' + e.message;
+  }
+}
+
+async function resetAromaName() {
+  if (!renameTargetId) return;
+  try {
+    await SynapseAromas.save(renameTargetId, '');
+    renderAromaNames();
+    document.getElementById('statusBar').textContent = `↺ Възстановено име по подразбиране за ${renameTargetId}`;
+    closeRenameModal();
+  } catch (e) {
+    document.getElementById('statusBar').textContent = 'Грешка: ' + e.message;
+  }
+}
+
+const toggling = {};
+
+async function syncDiffuserStates() {
+  try {
+    const r = await fetch('/api/diffuser/states');
+    if (!r.ok) return;
+    const d = await r.json();
+    const serverStates = d.states || {};
+    for (let i = 1; i <= 9; i++) {
+      const key = String(i);
+      if (key in serverStates) {
+        updateButton(i, Boolean(serverStates[key]));
+      }
+    }
+  } catch (e) {
+    console.error('sync states', e);
+  }
+}
+
+async function toggleDiffuser(id) {
+  if (toggling[id]) return;
+  toggling[id] = true;
+  const statusBar = document.getElementById('statusBar');
+  statusBar.textContent = 'Изпращане...';
+
+  try {
+    const response = await fetch('/api/diffuser/' + id, { method: 'POST' });
+    const data = await response.json();
+
+    if (data.blocked) {
+      statusBar.textContent = '⚠ ' + (data.error || 'Блокирано');
+      return;
+    }
+
+    if (data.response && data.response.includes('BUSY')) {
+      statusBar.textContent = '⏱ Изчакайте, изпълнява се команда...';
+      return;
+    }
+
+    if (data.error && data.is_on === undefined) {
+      statusBar.textContent = '⚠ ' + data.error;
+      return;
+    }
+
+    if (typeof data.is_on === 'boolean') {
+      updateButton(id, data.is_on);
+    }
+
+    statusBar.textContent = data.is_on ? '✓ Активен' : '✓ Изключен';
+
+    if (id <= 8) {
+      setTimeout(updateLevels, 200);
+    }
+  } catch (e) {
+    statusBar.textContent = 'Грешка: ' + e.message;
+  } finally {
+    toggling[id] = false;
+  }
+}
+
+function updateButton(id, explicitState = null) {
+  const btn = document.querySelector(`[data-id="${id}"]`);
+  if (!btn) return;
+
+  const isOn = explicitState === null ? Boolean(states[id]) : Boolean(explicitState);
+  states[id] = isOn;
+  btn.classList.toggle('active', isOn);
+
+  btn.setAttribute('aria-pressed', String(isOn));
+  btn.querySelectorAll('.diffuser-status, .fan-status')
+    .forEach((el) => { el.textContent = isOn ? 'Активен' : 'Изключен'; });
+}
+
+// Зарежда нивата от сървъра и обновява UI
+async function updateLevels() {
+  try {
+    const response = await fetch('/api/levels');
+    const levels = await response.json();
+    
+    for (let i = 1; i <= 8; i++) {
+      const data = levels[i];
+      if (!data) continue;
+      
+      const btn = document.querySelector(`[data-id="${i}"]`);
+      if (!btn) continue;
+      
+      const percentEl = btn.querySelector('.diffuser-percentage');
+      const fillEl = btn.querySelector('.progress-fill');
+      
+      if (percentEl) percentEl.textContent = data.percentage + '%';
+      if (fillEl) {
+        fillEl.style.width = data.percentage + '%';
+        fillEl.className = 'progress-fill ' + data.status;
+      }
+      
+      btn.classList.toggle('low-warning', data.status === 'warning');
+      btn.classList.toggle('blocked', data.status === 'blocked');
+    }
+  } catch (e) {
+    console.error('Грешка при зареждане на нивата:', e);
+  }
+}
+
+// Reset modal
+function openResetModal() {
+  const grid = document.getElementById('resetGrid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= 8; i++) {
+    const item = document.createElement('label');
+    item.className = 'reset-item';
+    item.innerHTML = `
+      <input type="checkbox" value="${i}" />
+      <div class="reset-item-content">
+        <div class="reset-item-number">${i}</div>
+        <div class="reset-item-name">${getAromaName(i)}</div>
+      </div>
+    `;
+    grid.appendChild(item);
+  }
+  
+  document.getElementById('resetModal').classList.add('open');
+}
+
+function closeResetModal() {
+  document.getElementById('resetModal').classList.remove('open');
+}
+
+function selectAllReset() {
+  const checkboxes = document.querySelectorAll('#resetGrid input[type="checkbox"]');
+  const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+  checkboxes.forEach(cb => cb.checked = !allChecked);
+}
+
+async function confirmReset() {
+  const checkboxes = document.querySelectorAll('#resetGrid input[type="checkbox"]:checked');
+  const ids = Array.from(checkboxes).map(cb => parseInt(cb.value));
+  
+  if (ids.length === 0) {
+    alert('Изберете поне един разпрашител');
+    return;
+  }
+  
+  try {
+    const response = await fetch('/api/reset', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({diffuser_ids: ids})
+    });
+    const data = await response.json();
+    
+    document.getElementById('statusBar').textContent = `✓ Презаредени ${ids.length} разпрашителя`;
+    closeResetModal();
+    updateLevels();
+  } catch (e) {
+    alert('Грешка: ' + e.message);
+  }
+}
+
+// Зареждаме нивата при стартиране
+SynapseAromas.load().then(() => {
+  renderAromaNames();
+  syncDiffuserStates();
+  updateLevels();
+});
+
+// Обновяваме нивата на всеки 5 секунди (за активни разпрашители)
+setInterval(updateLevels, 5000);
+
+// Гасим всички активни дифузери при напускане на страницата
+window.addEventListener('beforeunload', () => {
+  for (let id = 1; id <= 9; id++) {
+    if (states[id]) {
+      fetch('/api/diffuser/' + id, { method: 'POST', keepalive: true });
+    }
+  }
+});
+</script>
+<script src="/static/js/sidebar.js"></script>
+</body>
+</html>

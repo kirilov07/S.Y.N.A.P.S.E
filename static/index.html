@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="bg" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>S.Y.N.A.P.S.E</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<link rel="stylesheet" href="/static/css/home.css">
+<link rel="stylesheet" href="/static/css/sidebar.css">
+</head>
+<body class="home-page">
+
+<div class="home-bubbles" aria-hidden="true">
+  <span></span><span></span><span></span><span></span><span></span><span></span>
+</div>
+
+<div class="container">
+
+  <section class="home-top">
+    <div class="home-top-text">
+      <h1>Choose your mode</h1>
+      <p>Интелигентна ароматна система · изберете режим</p>
+    </div>
+    <div class="home-stats-row" aria-label="Статистика">
+      <div class="home-stat">
+        <strong id="statDiffusers">8</strong>
+        <span>дифузера</span>
+      </div>
+      <div class="home-stat">
+        <strong id="statModes">5</strong>
+        <span>режима</span>
+      </div>
+      <div class="home-stat home-stat--live">
+        <strong id="statAvg">—</strong>
+        <span>средно</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="home-dashboard home-dashboard--modes-only">
+
+    <div class="modes-grid">
+
+      <a href="/manual" class="mode-card" data-mode="manual">
+        <div class="mode-icon">✋</div>
+        <div class="mode-card-body">
+          <span class="mode-tag">Директен</span>
+          <div class="mode-title">Ръчен</div>
+          <div class="mode-description">Управление на всеки разпрашител</div>
+          <div class="mode-mini-bar"><div class="mode-mini-fill"></div></div>
+        </div>
+        <div class="mode-arrow">→</div>
+      </a>
+
+      <a href="/queue" class="mode-card" data-mode="queue">
+        <div class="mode-icon">⏱</div>
+        <div class="mode-card-body">
+          <span class="mode-tag">Програма</span>
+          <div class="mode-title">Сценарий</div>
+          <div class="mode-description">Последователности и шаблони</div>
+          <div class="mode-mini-bar"><div class="mode-mini-fill"></div></div>
+        </div>
+        <div class="mode-arrow">→</div>
+      </a>
+
+      <a href="/color" class="mode-card" data-mode="color">
+        <div class="mode-icon">🎨</div>
+        <div class="mode-card-body">
+          <span class="mode-tag">Камера</span>
+          <div class="mode-title">Цвят</div>
+          <div class="mode-description">Аромат според разпознат цвят</div>
+          <div class="mode-mini-bar"><div class="mode-mini-fill"></div></div>
+        </div>
+        <div class="mode-arrow">→</div>
+      </a>
+
+      <a href="/emotion" class="mode-card" data-mode="emotion">
+        <div class="mode-icon">😊</div>
+        <div class="mode-card-body">
+          <span class="mode-tag">DeepFace</span>
+          <div class="mode-title">Емоция</div>
+          <div class="mode-description">Аромат според настроението</div>
+          <div class="mode-mini-bar"><div class="mode-mini-fill"></div></div>
+        </div>
+        <div class="mode-arrow">→</div>
+      </a>
+
+      <a href="/object" class="mode-card" data-mode="object">
+        <div class="mode-icon">📦</div>
+        <div class="mode-card-body">
+          <span class="mode-tag">YOLO AI</span>
+          <div class="mode-title">Обект</div>
+          <div class="mode-description">Разпознаване на предмети</div>
+          <div class="mode-mini-bar"><div class="mode-mini-fill"></div></div>
+        </div>
+        <div class="mode-arrow">→</div>
+      </a>
+
+      <section class="mode-card home-levels-card" aria-labelledby="homeLevelsTitle">
+        <div class="home-levels-header">
+          <div class="mode-icon">🌿</div>
+          <div class="mode-card-body">
+            <span class="mode-tag">Live Status</span>
+            <div class="mode-title" id="homeLevelsTitle">Aroma Levels</div>
+            <div class="mode-description">Диаграма на текущите нива на всички аромати</div>
+          </div>
+        </div>
+        <div class="home-levels-chart" aria-label="Aroma levels chart">
+          <div class="home-chart-item" data-id="1">
+            <span class="home-level-pct">--%</span>
+            <div class="home-chart-bar"><div class="home-level-fill"></div></div>
+            <span class="home-level-name">Lavender</span>
+          </div>
+          <div class="home-chart-item" data-id="2">
+            <span class="home-level-pct">--%</span>
+            <div class="home-chart-bar"><div class="home-level-fill"></div></div>
+            <span class="home-level-name">Lemon</span>
+          </div>
+          <div class="home-chart-item" data-id="3">
+            <span class="home-level-pct">--%</span>
+            <div class="home-chart-bar"><div class="home-level-fill"></div></div>
+            <span class="home-level-name">Frankincense</span>
+          </div>
+          <div class="home-chart-item" data-id="4">
+            <span class="home-level-pct">--%</span>
+            <div class="home-chart-bar"><div class="home-level-fill"></div></div>
+            <span class="home-level-name">Peppermint</span>
+          </div>
+          <div class="home-chart-item" data-id="5">
+            <span class="home-level-pct">--%</span>
+            <div class="home-chart-bar"><div class="home-level-fill"></div></div>
+            <span class="home-level-name">Rose</span>
+          </div>
+          <div class="home-chart-item" data-id="6">
+            <span class="home-level-pct">--%</span>
+            <div class="home-chart-bar"><div class="home-level-fill"></div></div>
+            <span class="home-level-name">Eucalyptus</span>
+          </div>
+          <div class="home-chart-item" data-id="7">
+            <span class="home-level-pct">--%</span>
+            <div class="home-chart-bar"><div class="home-level-fill"></div></div>
+            <span class="home-level-name">Grapefruit</span>
+          </div>
+          <div class="home-chart-item" data-id="8">
+            <span class="home-level-pct">--%</span>
+            <div class="home-chart-bar"><div class="home-level-fill"></div></div>
+            <span class="home-level-name">Cinnamon</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+</div>
+
+<script src="/static/js/aromas.js"></script>
+<script src="/static/js/sidebar.js"></script>
+<script>
+const root = document.documentElement;
+const savedTheme = localStorage.getItem('synapse-theme') || 'dark';
+root.setAttribute('data-theme', savedTheme);
+
+function getHomeAromaName(id) {
+  if (window.SynapseAromas && typeof window.SynapseAromas.get === 'function') {
+    return window.SynapseAromas.get(id);
+  }
+  return {
+    1: 'Lavender',
+    2: 'Lemon',
+    3: 'Frankincense',
+    4: 'Peppermint',
+    5: 'Rose',
+    6: 'Eucalyptus',
+    7: 'Grapefruit',
+    8: 'Cinnamon'
+  }[id] || ('Aroma ' + id);
+}
+
+async function refreshHomeStats() {
+  const statAvg = document.getElementById('statAvg');
+  if (!statAvg) return;
+  try {
+    if (window.SynapseAromas && window.SynapseAromas.load) await window.SynapseAromas.load();
+    const r = await fetch('/api/levels');
+    if (!r.ok) throw new Error();
+    const levels = await r.json();
+    let sum = 0, count = 0;
+    for (let i = 1; i <= 8; i++) {
+      const d = levels[i] || levels[String(i)];
+      if (d) { sum += d.percentage; count++; }
+
+      const row = document.querySelector('.home-chart-item[data-id="' + i + '"]');
+      if (!row) continue;
+
+      const pct = d ? Math.round(d.percentage) : 100;
+      const status = d ? d.status : 'ok';
+      row.querySelector('.home-level-name').textContent = getHomeAromaName(i);
+      row.querySelector('.home-level-pct').textContent = pct + '%';
+
+      const fill = row.querySelector('.home-level-fill');
+      fill.style.height = pct + '%';
+      fill.className = 'home-level-fill' +
+        (status === 'warning' ? ' warning' : status === 'blocked' ? ' blocked' : '');
+    }
+    statAvg.textContent = (count ? Math.round(sum / count) : 0) + '%';
+  } catch (_) {
+    statAvg.textContent = '—';
+    document.querySelectorAll('.home-chart-item').forEach((row) => {
+      row.querySelector('.home-level-pct').textContent = '--%';
+      row.querySelector('.home-level-fill').style.height = '0%';
+    });
+  }
+}
+refreshHomeStats();
+setInterval(refreshHomeStats, 8000);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="bg" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Регистрация - S.Y.N.A.P.S.E</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="auth-page">
+  <div class="container">
+    <header class="header">
+      <div class="logo">S.Y.N.A.P.S.<span>E</span></div>
+      <button class="theme-toggle" id="themeToggle" aria-label="Превключи тема">
+        <span id="themeIcon">☀️</span>
+      </button>
+    </header>
+
+    <section class="auth-wrap">
+      <div class="auth-card">
+        <h1>Регистрация</h1>
+        <p>Създайте акаунт за достъп до S.Y.N.A.P.S.E.</p>
+
+        <form class="auth-form" id="registerForm">
+          <label for="fullName">Име</label>
+          <input id="fullName" type="text" required minlength="2" autocomplete="name">
+
+          <label for="username">Потребител</label>
+          <input id="username" type="text" required minlength="3" autocomplete="username">
+
+          <label for="email">Email (по избор)</label>
+          <input id="email" type="email" autocomplete="email">
+
+          <label for="phone">Телефон (по избор)</label>
+          <input id="phone" type="text" autocomplete="tel">
+
+          <label for="password">Парола</label>
+          <input id="password" type="password" required minlength="6" autocomplete="new-password">
+
+          <label for="captchaAnswer">Captcha: <span id="captchaQuestion">...</span></label>
+          <input id="captchaAnswer" type="text" required autocomplete="off">
+
+          <button class="btn-primary" type="submit">Създай акаунт</button>
+        </form>
+
+        <div class="auth-status" id="status"></div>
+        <div class="auth-links">Имате акаунт? <a href="/login">Вход</a></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+  const themeToggle = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem('synapse-theme') || 'dark';
+  root.setAttribute('data-theme', savedTheme);
+  themeIcon.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+  themeToggle.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    themeIcon.textContent = next === 'dark' ? '☀️' : '🌙';
+    localStorage.setItem('synapse-theme', next);
+  });
+
+  let captchaId = null;
+  async function loadCaptcha() {
+    try {
+      const r = await fetch('/api/auth/captcha');
+      const d = await r.json();
+      captchaId = d.captcha_id;
+      document.getElementById('captchaQuestion').textContent = d.question;
+    } catch (_) {
+      document.getElementById('captchaQuestion').textContent = 'Грешка';
+    }
+  }
+
+  document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const status = document.getElementById('status');
+    status.textContent = 'Създаване на акаунт...';
+
+    const payload = {
+      full_name: document.getElementById('fullName').value.trim(),
+      username: document.getElementById('username').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      password: document.getElementById('password').value,
+      captcha_id: captchaId,
+      captcha_answer: document.getElementById('captchaAnswer').value.trim()
+    };
+
+    try {
+      const r = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        status.textContent = data.error || 'Грешка при регистрация';
+        await loadCaptcha();
+        return;
+      }
+      status.textContent = 'Успешна регистрация! Пренасочване към вход...';
+      setTimeout(() => { window.location.href = '/login'; }, 700);
+    } catch (err) {
+      status.textContent = 'Грешка: ' + err.message;
+      await loadCaptcha();
+    }
+  });
+  loadCaptcha();
+  </script>
+</body>
+</html>
+

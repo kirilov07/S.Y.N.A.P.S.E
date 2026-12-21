@@ -1,0 +1,304 @@
+/* ============================================
+   MODE PAGES — original layout (with sidebar)
+   Overrides kiosk/compact styles from style.css
+   ============================================ */
+
+html:has(.app-shell) {
+  font-size: 16px;
+}
+
+.app-shell .app-main {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.app-shell .app-main .container {
+  max-width: 1400px;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  overflow: visible;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-shell .header {
+  margin-bottom: 48px;
+}
+
+.app-shell .logo {
+  font-size: 1.75rem;
+}
+
+.app-shell .back-button {
+  width: 48px;
+  height: 48px;
+  font-size: 1.5rem;
+}
+
+.app-shell .welcome {
+  margin-bottom: 48px;
+}
+
+.app-shell .welcome h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  margin-bottom: 12px;
+  line-height: 1.2;
+}
+
+.app-shell .welcome p {
+  display: block;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
+/* ── Manual / Queue diffusers ── */
+.app-shell .diffuser-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto 24px;
+  flex: none;
+  min-height: 0;
+  align-content: start;
+  grid-auto-rows: auto;
+}
+
+.app-shell .diffuser-btn {
+  height: auto;
+  min-height: 180px;
+  padding: 28px 20px;
+  border-radius: 24px;
+}
+
+.app-shell .diffuser-number {
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+  line-height: 1;
+}
+
+.app-shell .diffuser-name {
+  font-size: 1.2rem;
+  margin-bottom: 8px;
+}
+
+.app-shell .diffuser-status {
+  font-size: 0.85rem;
+}
+
+.app-shell .diffuser-percentage {
+  font-size: 0.85rem;
+  top: 10px;
+  right: 12px;
+}
+
+.app-shell .progress-bar {
+  height: 8px;
+}
+
+.app-shell .edit-aroma-btn {
+  width: 28px;
+  height: 28px;
+  font-size: 0.85rem;
+}
+
+.app-shell .fan-btn {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 24px;
+  padding: 24px;
+  border-radius: 24px;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.app-shell .fan-icon {
+  font-size: 2rem;
+}
+
+.app-shell .fan-status {
+  font-size: 0.95rem;
+}
+
+.app-shell .action-bar {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.app-shell .reset-btn {
+  padding: 12px 18px;
+  font-size: 0.95rem;
+  border-radius: 12px;
+}
+
+.app-shell .status-bar,
+.app-shell .action-bar .status-bar {
+  padding: 16px 24px;
+  border-radius: 16px;
+  font-size: 0.95rem;
+}
+
+/* ── Queue layout ── */
+.app-shell .queue-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-rows: auto auto auto auto;
+  grid-template-areas:
+    "queue diffusers"
+    "controls diffusers"
+    "templates diffusers"
+    "exec exec";
+  gap: 24px;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  flex: none;
+  min-height: 0;
+  overflow: visible;
+}
+
+.app-shell .queue-section {
+  padding: 20px;
+  border-radius: 20px;
+}
+
+.app-shell .queue-section-title {
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+}
+
+.app-shell .queue-chip {
+  padding: 8px 14px;
+  font-size: 0.9rem;
+}
+
+/* ── Camera modes (color / emotion / object) ── */
+.app-shell .emotion-layout,
+.app-shell .color-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-rows: auto minmax(0, auto);
+  gap: 28px;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  flex: none;
+  min-height: 0;
+  overflow: visible;
+}
+
+.app-shell .object-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  flex: none;
+  min-height: 0;
+  overflow: visible;
+}
+
+.app-shell .btn-start-detect {
+  padding: 14px 32px;
+  font-size: 1.1rem;
+  gap: 10px;
+}
+
+.app-shell .btn-camera-toggle {
+  padding: 12px 20px;
+  font-size: 0.95rem;
+}
+
+.app-shell .color-display,
+.app-shell .emotion-display,
+.app-shell .palette-section,
+.app-shell .stability-section,
+.app-shell .camera-section,
+.app-shell .object-detections,
+.app-shell .object-info {
+  padding: 20px;
+  border-radius: 20px;
+}
+
+.app-shell .color-name,
+.app-shell .emotion-badge {
+  font-size: 1.15rem;
+}
+
+.app-shell .color-aroma,
+.app-shell .emotion-aroma {
+  font-size: 0.95rem;
+}
+
+.app-shell .palette-grid {
+  gap: 12px;
+}
+
+.app-shell .palette-item {
+  padding: 12px 8px;
+}
+
+.app-shell .palette-dot {
+  width: 28px;
+  height: 28px;
+}
+
+.app-shell .palette-name {
+  font-size: 0.85rem;
+}
+
+.app-shell .palette-aroma {
+  font-size: 0.8rem;
+}
+
+@media (max-width: 1100px) {
+  .app-shell .app-main .container {
+    padding: 24px 20px;
+  }
+
+  .app-shell .diffuser-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .app-shell .queue-layout,
+  .app-shell .emotion-layout,
+  .app-shell .color-layout {
+    grid-template-columns: 1fr;
+    grid-template-areas: none;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-shell .app-main .container {
+    padding: 20px 16px;
+  }
+
+  .app-shell .header,
+  .app-shell .welcome {
+    margin-bottom: 32px;
+  }
+
+  .app-shell .diffuser-btn {
+    min-height: 140px;
+    padding: 20px 12px;
+  }
+
+  .app-shell .diffuser-number {
+    font-size: 2rem;
+  }
+
+  .app-shell .diffuser-name {
+    font-size: 1rem;
+  }
+}
