@@ -106,3 +106,4 @@ uvicorn==0.46.0
 Werkzeug==3.1.8
 wrapt==2.1.2
 xlsxwriter==3.2.9
+tf-keras==2.19.0
