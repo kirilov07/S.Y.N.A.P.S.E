@@ -19,6 +19,59 @@
 
 ---
 
+## Videos
+
+Click a picture to watch the full video on the [video page](https://kirilov07.github.io/S.Y.N.A.P.S.E/).
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://kirilov07.github.io/S.Y.N.A.P.S.E/#tour">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="docs/previews/tour.jpg">
+          <img src="docs/previews/tour.webp" width="100%" alt="Preview: the device opens and shows the Jetson, the diffusers and the box">
+        </picture>
+      </a>
+      <b>What is inside</b> (1:35)<br>
+      The device comes apart piece by piece, from the computer to the custom-made box.
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://kirilov07.github.io/S.Y.N.A.P.S.E/#software">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="docs/previews/software.jpg">
+          <img src="docs/previews/software.webp" width="100%" alt="Preview: the website, the Cloudflare Tunnel, the AI recognizing a lemon, and the command to the Arduino">
+        </picture>
+      </a>
+      <b>How the software works</b> (1:40)<br>
+      One tap on the phone travels through the whole system, until the room smells of lemon.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://kirilov07.github.io/S.Y.N.A.P.S.E/#exploded">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="docs/previews/exploded.jpg">
+          <img src="docs/previews/exploded.webp" width="100%" alt="Preview: the box opens layer by layer until every part has a label">
+        </picture>
+      </a>
+      <b>Every part in its place</b> (0:15, no sound)<br>
+      The box opens layer by layer, and the last picture names every part.
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://kirilov07.github.io/S.Y.N.A.P.S.E/#short">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="docs/previews/short.jpg">
+          <img src="docs/previews/short.webp" width="100%" alt="Preview: three moments of the vertical video about the idea behind the project">
+        </picture>
+      </a>
+      <b>The idea</b> (0:24)<br>
+      Technology can see, hear and feel. Why not smell?
+    </td>
+  </tr>
+</table>
+
+---
+
 ## What it does
 
 S.Y.N.A.P.S.E is a real-time aromatherapy system that uses computer vision and edge AI to select and activate scent diffusers autonomously. A camera observes the environment or the person in front of the system; inference models classify what they see; the system chooses a scent profile and activates the matching diffuser hardware — all without a cloud dependency.
