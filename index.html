@@ -42,7 +42,7 @@
   * { box-sizing: border-box; margin: 0; }
   [hidden] { display: none !important; }
 
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
   body {
     min-height: 100dvh;
@@ -148,7 +148,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
     .button, .play, .play span { transition: none; }
     .button:active, .play:hover span, .play:active span { transform: none; }
   }
@@ -257,6 +256,7 @@
 
 <script>
   const videos = document.querySelectorAll('.film video');
+  const glide = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
   document.querySelectorAll('.film').forEach((film) => {
     const video = film.querySelector('video');
@@ -287,7 +287,7 @@
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
       start(Number(link.dataset.time));
-      video.scrollIntoView({ block: 'nearest' });
+      video.scrollIntoView({ block: 'nearest', behavior: glide });
     }));
 
     // Only one video plays at a time.
@@ -300,7 +300,7 @@
       if (!now || now.hasAttribute('aria-current')) return;
       chapters.forEach((link) => link.removeAttribute('aria-current'));
       now.setAttribute('aria-current', 'true');
-      if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: now.offsetLeft - list.offsetLeft - 16, behavior: 'smooth' });
+      if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: now.offsetLeft - list.offsetLeft - 16, behavior: glide });
     });
   });
 </script>
