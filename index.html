@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S.Y.N.A.P.S.E videos</title>
+<meta name="description" content="Four short videos about S.Y.N.A.P.S.E, a device that sees objects, colors and emotions and answers with a scent.">
+<meta name="theme-color" content="#0a0a14">
+<link rel="canonical" href="https://kirilov07.github.io/S.Y.N.A.P.S.E/">
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" as="image" href="posters/tour.jpg" fetchpriority="high">
+
+<!-- What chat apps and social networks show when somebody shares the link -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="S.Y.N.A.P.S.E: technology you can smell">
+<meta property="og:description" content="Four short videos show what is inside the device and how its software works.">
+<meta property="og:url" content="https://kirilov07.github.io/S.Y.N.A.P.S.E/">
+<meta property="og:image" content="https://kirilov07.github.io/S.Y.N.A.P.S.E/posters/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The S.Y.N.A.P.S.E device: a white box with a touchscreen on top and mist coming out of it">
+<meta name="twitter:card" content="summary_large_image">
+
+<style>
+  /* Colors and headings are the ones of the S.Y.N.A.P.S.E interface. Videos have 14px corners; everything you can press is fully round. */
+  :root {
+    --bg: #0a0a14;
+    --line: rgba(255, 255, 255, .16);
+    --text: #f4f2fb;
+    --soft: #c0bcd3;
+    --pink: #f472b6;
+    --radius: 14px;
+    --pad: clamp(1rem, 4vw, 3rem);
+    --gap: clamp(1.25rem, 3vw, 2.75rem);
+    --serif: "Times New Roman", Times, serif;
+    --sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+    --ease: cubic-bezier(.23, 1, .32, 1);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+  body {
+    min-height: 100dvh;
+    font: 400 1.0625rem/1.55 var(--sans);
+    color: var(--text);
+    background:
+      radial-gradient(56rem 34rem at 8% -6rem, #20164a, transparent 72%) no-repeat,
+      var(--bg);
+  }
+
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible, video:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+
+  .wrap { max-width: 88rem; margin-inline: auto; padding-inline: var(--pad); }
+
+  h1, h2 { font-family: var(--serif); font-weight: 700; text-wrap: balance; }
+  h1 { font-size: clamp(2.4rem, 1.5rem + 3.6vw, 4.25rem); line-height: 1.05; letter-spacing: -.012em; }
+  h2 { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); line-height: 1.15; }
+
+  /* ---------- top ---------- */
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 4.5rem; }
+  .mark { font: 700 1.25rem/1 var(--serif); letter-spacing: .05em; }
+  .mark span { color: transparent; background: linear-gradient(135deg, #818cf8, #c084fc); -webkit-background-clip: text; background-clip: text; }
+
+  .button {
+    display: inline-flex; align-items: center; gap: .55rem;
+    min-height: 2.75rem; padding-inline: 1.1rem;
+    border: 1px solid var(--line); border-radius: 99rem;
+    font-weight: 600; white-space: nowrap; text-decoration: none;
+    transition: transform .16s var(--ease), background-color .2s ease;
+  }
+  .button svg { width: 1.25rem; height: 1.25rem; }
+  .button:active { transform: scale(.97); }
+
+  .intro { padding-block: clamp(1.25rem, 3vw, 2.5rem) clamp(1.5rem, 2.6vw, 2.25rem); }
+  .intro p { max-width: 40.5rem; margin-top: .85rem; font-size: 1.1875rem; color: var(--soft); }
+
+  /* ---------- one video ---------- */
+  .film { scroll-margin-top: 1.5rem; }
+  .film h2 small { margin-left: .35rem; font: 400 1rem/1 var(--sans); color: var(--soft); white-space: nowrap; }
+  .film .words > p { max-width: 36rem; margin-top: .7rem; color: var(--soft); text-wrap: pretty; }
+
+  .screen { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #06060d; }
+  .screen::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13); pointer-events: none; }
+  .screen video { display: block; width: 100%; height: 100%; border-radius: inherit; }
+  .screen video:focus-visible { outline-offset: -3px; }
+
+  .play { position: absolute; inset: 0; width: 100%; display: grid; place-items: center; padding: 0; border: 0; border-radius: inherit; background: none; color: #1b0716; cursor: pointer; transition: opacity .15s ease; }
+  .play:focus-visible { outline-offset: -3px; }
+  .play span { display: grid; place-items: center; width: clamp(3.75rem, 9vw, 5.75rem); aspect-ratio: 1; border-radius: 50%; background: var(--pink); box-shadow: 0 10px 34px rgba(20, 4, 30, .55); transition: transform .16s var(--ease); }
+  .play svg { width: 46%; height: 46%; transform: translateX(6%); }
+  .play:active span { transform: scale(.96); }
+  .open .play { opacity: 0; visibility: hidden; pointer-events: none; }
+
+  .oops { position: absolute; inset: 0; display: none; place-content: center; padding: 1rem; text-align: center; background: #06060d; }
+  .failed .oops { display: grid; }
+
+  /* ---------- the two long films: video beside its chapters ---------- */
+  .long { display: grid; grid-template: "screen head" auto "screen words" 1fr / minmax(0, 2.1fr) minmax(0, 1fr); column-gap: var(--gap); }
+  .long h2 { grid-area: head; }
+  .long .screen { grid-area: screen; }
+  .long .words { grid-area: words; }
+  .long + .long { grid-template: "head screen" auto "words screen" 1fr / minmax(0, 1fr) minmax(0, 2.1fr); margin-top: clamp(3.5rem, 7vw, 6rem); }
+
+  .chapters { list-style: none; margin-top: 1rem; padding: 0; border-left: 2px solid var(--line); }
+  .chapters a { display: grid; grid-template-columns: 2.75rem 1fr; align-items: baseline; margin-left: -2px; padding: .28rem .75rem .28rem 1rem; border-left: 2px solid transparent; color: var(--soft); text-decoration: none; transition: color .15s ease, background-color .15s ease; }
+  .chapters time { font-variant-numeric: tabular-nums; }
+  .chapters [aria-current] { color: var(--text); border-color: var(--pink); }
+  .chapters [aria-current] time { color: var(--pink); }
+
+  /* ---------- the two clips ---------- */
+  /* .3164 = 9/16 of 9/16: a wide and a tall video of the same height */
+  .clips { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .3164fr); gap: var(--gap); align-items: start; margin-top: clamp(3.5rem, 7vw, 6rem); }
+  .clips h2 { margin-bottom: 1rem; }
+  .tall .screen { aspect-ratio: 9 / 16; }
+
+  footer { margin-top: clamp(3.5rem, 7vw, 6rem); color: var(--soft); font-size: .975rem; }
+  footer div { padding-block: 2rem 3rem; border-top: 1px solid var(--line); }
+  footer p { max-width: 46rem; }
+  footer p + p { margin-top: .6rem; }
+  footer a { text-underline-offset: .2em; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .button:hover { background: rgba(255, 255, 255, .08); }
+    .play:hover span { transform: scale(1.05); }
+    .play:hover:active span { transform: scale(.96); }
+    .chapters a:hover { color: var(--text); background: rgba(255, 255, 255, .06); }
+  }
+
+  /* ---------- tablets and phones: one column, chapters become a row you can swipe ---------- */
+  @media (max-width: 63.99rem) {
+    .long { display: block; }
+    .long .screen { margin-top: 1rem; }
+    .chapters { display: flex; gap: .5rem; margin: 1rem calc(-1 * var(--pad)) 0; padding: .25rem var(--pad) .75rem; border: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+    .chapters a { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin: 0; padding: 0 1rem; border: 1px solid var(--line); border-radius: 99rem; white-space: nowrap; }
+  }
+  @media (max-width: 47.99rem) {
+    .clips { grid-template-columns: minmax(0, 1fr); gap: clamp(3.5rem, 7vw, 6rem); }
+  }
+
+  @media (max-width: 23.99rem) {
+    .longer { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .button, .play, .play span { transition: none; }
+    .button:active, .play:hover span, .play:active span { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap bar">
+  <p class="mark">S.Y.N.A.P.S.<span>E</span></p>
+  <a class="button" href="https://github.com/kirilov07/S.Y.N.A.P.S.E">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.315 2.1c.791 -.113 1.9 .145 3.333 .966l.272 .161l.16 .1l.397 -.083a13.3 13.3 0 0 1 4.59 -.08l.456 .08l.396 .083l.161 -.1c1.385 -.84 2.487 -1.17 3.322 -1.148l.164 .008l.147 .017l.076 .014l.05 .011l.144 .047a1 1 0 0 1 .53 .514a5.2 5.2 0 0 1 .397 2.91l-.047 .267l-.046 .196l.123 .163c.574 .795 .93 1.728 1.03 2.707l.023 .295l.007 .272c0 3.855 -1.659 5.883 -4.644 6.68l-.245 .061l-.132 .029l.014 .161l.008 .157l.004 .365l-.002 .213l-.003 3.834a1 1 0 0 1 -.883 .993l-.117 .007h-6a1 1 0 0 1 -.993 -.883l-.007 -.117v-.734c-1.818 .26 -3.03 -.424 -4.11 -1.878l-.535 -.766c-.28 -.396 -.455 -.579 -.589 -.644l-.048 -.019a1 1 0 0 1 .564 -1.918c.642 .188 1.074 .568 1.57 1.239l.538 .769c.76 1.079 1.36 1.459 2.609 1.191l.001 -.678l-.018 -.168a5.03 5.03 0 0 1 -.021 -.824l.017 -.185l.019 -.12l-.108 -.024c-2.976 -.71 -4.703 -2.573 -4.875 -6.139l-.01 -.31l-.004 -.292a5.6 5.6 0 0 1 .908 -3.051l.152 -.222l.122 -.163l-.045 -.196a5.2 5.2 0 0 1 .145 -2.642l.1 -.282l.106 -.253a1 1 0 0 1 .529 -.514l.144 -.047l.154 -.03z"/></svg>
+    <span><span class="longer">Code on </span>GitHub</span>
+  </a>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <h1>Technology you can smell</h1>
+    <p>S.Y.N.A.P.S.E sees objects, colors and emotions, and answers with a scent. Four short videos show how.</p>
+  </div>
+
+  <article class="film long" id="tour" aria-labelledby="tour-title">
+    <h2 id="tour-title">What is inside <small>1:35</small></h2>
+    <div class="screen">
+      <video src="videos/tour.mp4" poster="posters/tour.jpg" width="1920" height="1080" preload="none" controls playsinline aria-labelledby="tour-title">
+        <track kind="captions" srclang="en" label="English" src="captions/tour.en.vtt">
+      </video>
+      <button class="play" type="button" aria-label="Play: What is inside" hidden><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4v16a1 1 0 0 0 1.524 .852l13 -8a1 1 0 0 0 0 -1.704l-13 -8a1 1 0 0 0 -1.524 .852z"/></svg></span></button>
+      <p class="oops">The video did not load. <a href="videos/tour.mp4">Open the file</a></p>
+    </div>
+    <div class="words">
+      <p>The device comes apart piece by piece, from the computer to the custom-made box.</p>
+      <ol class="chapters" aria-label="Jump to a part">
+        <li><a href="videos/tour.mp4#t=0" data-time="0"><time>0:00</time> The whole device</a></li>
+        <li><a href="videos/tour.mp4#t=8.9" data-time="8.9"><time>0:08</time> Jetson Orin Nano</a></li>
+        <li><a href="videos/tour.mp4#t=23.4" data-time="23.4"><time>0:23</time> Arduino Mega</a></li>
+        <li><a href="videos/tour.mp4#t=35.3" data-time="35.3"><time>0:35</time> Nine relays</a></li>
+        <li><a href="videos/tour.mp4#t=41.7" data-time="41.7"><time>0:41</time> Three power supplies</a></li>
+        <li><a href="videos/tour.mp4#t=48.8" data-time="48.8"><time>0:48</time> Eight diffusers</a></li>
+        <li><a href="videos/tour.mp4#t=58.6" data-time="58.6"><time>0:58</time> Fan and scent duct</a></li>
+        <li><a href="videos/tour.mp4#t=64.1" data-time="64.1"><time>1:04</time> Camera</a></li>
+        <li><a href="videos/tour.mp4#t=71.7" data-time="71.7"><time>1:11</time> Touchscreen</a></li>
+        <li><a href="videos/tour.mp4#t=76.6" data-time="76.6"><time>1:16</time> Custom-made box</a></li>
+        <li><a href="videos/tour.mp4#t=86.6" data-time="86.6"><time>1:26</time> Back together</a></li>
+      </ol>
+    </div>
+  </article>
+
+  <article class="film long" id="software" aria-labelledby="software-title">
+    <h2 id="software-title">How the software works <small>1:40</small></h2>
+    <div class="screen">
+      <video src="videos/software.mp4" poster="posters/software.jpg" width="1920" height="1080" preload="none" controls playsinline aria-labelledby="software-title">
+        <track kind="captions" srclang="en" label="English" src="captions/software.en.vtt">
+      </video>
+      <button class="play" type="button" aria-label="Play: How the software works" hidden><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4v16a1 1 0 0 0 1.524 .852l13 -8a1 1 0 0 0 0 -1.704l-13 -8a1 1 0 0 0 -1.524 .852z"/></svg></span></button>
+      <p class="oops">The video did not load. <a href="videos/software.mp4">Open the file</a></p>
+    </div>
+    <div class="words">
+      <p>One tap on the phone travels through the whole system, until the room smells of lemon.</p>
+      <ol class="chapters" aria-label="Jump to a part">
+        <li><a href="videos/software.mp4#t=0" data-time="0"><time>0:00</time> One tap on the phone</a></li>
+        <li><a href="videos/software.mp4#t=8.8" data-time="8.8"><time>0:08</time> The website</a></li>
+        <li><a href="videos/software.mp4#t=16.6" data-time="16.6"><time>0:16</time> Cloudflare Tunnel</a></li>
+        <li><a href="videos/software.mp4#t=25.2" data-time="25.2"><time>0:25</time> Sign in with Google</a></li>
+        <li><a href="videos/software.mp4#t=34.1" data-time="34.1"><time>0:34</time> Password and Twilio SMS</a></li>
+        <li><a href="videos/software.mp4#t=44.8" data-time="44.8"><time>0:44</time> Python and FastAPI</a></li>
+        <li><a href="videos/software.mp4#t=53.5" data-time="53.5"><time>0:53</time> YOLO, DeepFace, OpenCV</a></li>
+        <li><a href="videos/software.mp4#t=66.3" data-time="66.3"><time>1:06</time> One number to the Arduino</a></li>
+        <li><a href="videos/software.mp4#t=75.5" data-time="75.5"><time>1:15</time> Database and liquid levels</a></li>
+        <li><a href="videos/software.mp4#t=83.9" data-time="83.9"><time>1:23</time> Admin panel</a></li>
+        <li><a href="videos/software.mp4#t=88.9" data-time="88.9"><time>1:28</time> All on one small computer</a></li>
+      </ol>
+    </div>
+  </article>
+
+  <div class="clips">
+    <article class="film" id="exploded" aria-labelledby="exploded-title">
+      <h2 id="exploded-title">Every part in its place <small>0:15, no sound</small></h2>
+      <div class="screen">
+        <video src="videos/exploded.mp4" poster="posters/exploded.jpg" width="1920" height="1080" preload="none" controls playsinline aria-labelledby="exploded-title"></video>
+        <button class="play" type="button" aria-label="Play: Every part in its place" hidden><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4v16a1 1 0 0 0 1.524 .852l13 -8a1 1 0 0 0 0 -1.704l-13 -8a1 1 0 0 0 -1.524 .852z"/></svg></span></button>
+        <p class="oops">The video did not load. <a href="videos/exploded.mp4">Open the file</a></p>
+      </div>
+      <div class="words"><p>The box opens layer by layer, and the last picture names every part.</p></div>
+    </article>
+
+    <article class="film tall" id="short" aria-labelledby="short-title">
+      <h2 id="short-title">The idea <small>0:24</small></h2>
+      <div class="screen">
+        <video src="videos/short.mp4" poster="posters/short.jpg" width="1080" height="1920" preload="none" controls playsinline loop aria-labelledby="short-title"></video>
+        <button class="play" type="button" aria-label="Play: The idea" hidden><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4v16a1 1 0 0 0 1.524 .852l13 -8a1 1 0 0 0 0 -1.704l-13 -8a1 1 0 0 0 -1.524 .852z"/></svg></span></button>
+        <p class="oops">The video did not load. <a href="videos/short.mp4">Open the file</a></p>
+      </div>
+      <div class="words"><p>Technology can see, hear and feel. Why not smell?</p></div>
+    </article>
+  </div>
+</main>
+
+<footer class="wrap">
+  <div>
+    <p>The voice in the videos is an AI voice. The guest accounts, phone numbers and codes you see are made up.</p>
+    <p>The relay, spray and box sounds are free recordings (CC0) by bassmosphere, Soundkrampf and Mendenhall02 from freesound.org.</p>
+    <p>Made by <a href="https://github.com/kirilov07">Kiril Kirilov Kirilov</a></p>
+  </div>
+</footer>
+
+<script>
+  const videos = document.querySelectorAll('.film video');
+
+  document.querySelectorAll('.film').forEach((film) => {
+    const video = film.querySelector('video');
+    const play = film.querySelector('.play');
+    const list = film.querySelector('.chapters');
+    const chapters = [...film.querySelectorAll('.chapters a')];
+
+    // First the cover with one large button. The browser's own controls appear once the video runs.
+    video.controls = false;
+    play.hidden = false;
+
+    const start = (time) => {
+      film.classList.add('open');
+      video.controls = true;
+      if (time !== undefined) {
+        const jump = () => { video.currentTime = time; };
+        if (video.readyState) jump();
+        else video.addEventListener('loadedmetadata', jump, { once: true });
+      }
+      video.play().catch(() => {});
+      video.focus({ preventScroll: true });
+    };
+
+    play.addEventListener('pointerenter', () => { video.preload = 'metadata'; }, { once: true });
+    play.addEventListener('click', () => start());
+
+    chapters.forEach((link) => link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      start(Number(link.dataset.time));
+      video.scrollIntoView({ block: 'nearest' });
+    }));
+
+    // Only one video plays at a time.
+    video.addEventListener('play', () => videos.forEach((other) => { if (other !== video) other.pause(); }));
+    video.addEventListener('error', () => film.classList.add('failed'));
+
+    // Mark the part that is playing now.
+    video.addEventListener('timeupdate', () => {
+      const now = chapters.filter((link) => link.dataset.time <= video.currentTime + .1).pop();
+      if (!now || now.hasAttribute('aria-current')) return;
+      chapters.forEach((link) => link.removeAttribute('aria-current'));
+      now.setAttribute('aria-current', 'true');
+      if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: now.offsetLeft - list.offsetLeft - 16, behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>

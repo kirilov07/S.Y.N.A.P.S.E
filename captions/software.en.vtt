@@ -1,0 +1,117 @@
+WEBVTT
+
+00:00:00.667 --> 00:00:03.864
+Synapse looks at the
+world, and answers with scent.
+
+00:00:03.884 --> 00:00:07.472
+But what happens in the
+software when you tap a button?
+
+00:00:07.492 --> 00:00:08.602
+Let's follow it.
+
+00:00:09.027 --> 00:00:10.662
+It starts on the website.
+
+00:00:10.682 --> 00:00:13.967
+The same pages run on the
+touchscreen and on your phone,
+
+00:00:13.987 --> 00:00:16.447
+and you pick one of five modes.
+
+00:00:16.802 --> 00:00:20.475
+Away from home, you reach
+it through a Cloudflare Tunnel.
+
+00:00:20.495 --> 00:00:22.362
+The connection is encrypted,
+
+00:00:22.382 --> 00:00:25.087
+and the router doesn't
+have to open a single port.
+
+00:00:25.468 --> 00:00:28.393
+But first, Synapse
+wants to know who you are.
+
+00:00:28.413 --> 00:00:30.063
+You can sign in with Google.
+
+00:00:30.083 --> 00:00:31.553
+Google checks your account,
+
+00:00:31.573 --> 00:00:33.933
+and Synapse never sees your password.
+
+00:00:34.302 --> 00:00:36.107
+Or you use your own password.
+
+00:00:36.127 --> 00:00:39.102
+A small sum stops simple bots.
+
+00:00:39.122 --> 00:00:40.817
+Then Twilio texts you a six-digit code,
+
+00:00:40.837 --> 00:00:44.692
+and it only works for five minutes.
+
+00:00:45.027 --> 00:00:47.257
+Now your tap reaches the server.
+
+00:00:47.277 --> 00:00:49.977
+It's written in Python, with FastAPI.
+
+00:00:49.997 --> 00:00:51.672
+It checks that you're logged in,
+
+00:00:51.692 --> 00:00:53.347
+and passes the job on.
+
+00:00:53.718 --> 00:00:56.838
+For the camera modes, that means the AI.
+
+00:00:56.858 --> 00:01:00.083
+YOLO recognizes 601 kinds of objects.
+
+00:01:00.103 --> 00:01:02.308
+DeepFace reads seven emotions.
+
+00:01:02.328 --> 00:01:06.178
+For colors, a little math is enough.
+
+00:01:06.552 --> 00:01:09.832
+Whatever the answer
+is, it becomes one number.
+
+00:01:09.852 --> 00:01:12.127
+It goes over USB to the Arduino,
+
+00:01:12.147 --> 00:01:14.627
+a relay clicks, and you smell lemon.
+
+00:01:15.677 --> 00:01:17.622
+Synapse also remembers.
+
+00:01:17.642 --> 00:01:20.712
+Accounts and scenarios
+sit in a small database,
+
+00:01:20.732 --> 00:01:23.717
+and it counts how much
+liquid is left in every tank.
+
+00:01:24.093 --> 00:01:26.143
+The admin sees who is logged in,
+
+00:01:26.163 --> 00:01:28.748
+and can end any session with one click.
+
+00:01:29.093 --> 00:01:33.762
+The website, the server, and the
+AI all run on one small computer.
+
+00:01:33.782 --> 00:01:37.008
+And the code is open,
+so anyone can read it.

@@ -1,0 +1,99 @@
+WEBVTT
+
+00:00:00.583 --> 00:00:05.440
+This is Synapse, a device that sees
+the world, and answers with scent.
+
+00:00:05.460 --> 00:00:08.093
+Let's take it apart, piece by piece.
+
+00:00:09.010 --> 00:00:12.870
+First comes the brain:
+the NVIDIA Jetson Orin Nano.
+
+00:00:12.890 --> 00:00:16.620
+It's a small computer, built
+for artificial intelligence.
+
+00:00:16.640 --> 00:00:19.750
+It recognizes objects,
+colors, and emotions,
+
+00:00:19.770 --> 00:00:22.875
+right here inside the
+box, without the cloud.
+
+00:00:23.468 --> 00:00:25.377
+Next, the Arduino Mega.
+
+00:00:25.397 --> 00:00:28.428
+If the Jetson is the brain,
+the Arduino is the hands.
+
+00:00:28.448 --> 00:00:30.763
+The Jetson sends it a single number,
+
+00:00:30.783 --> 00:00:34.763
+and the Arduino flips the right switch.
+
+00:00:35.385 --> 00:00:36.985
+Here are those switches.
+
+00:00:37.005 --> 00:00:41.195
+Eight relays, one for each
+scent, plus one more for the fan.
+
+00:00:41.782 --> 00:00:44.067
+Three power supplies feed it all.
+
+00:00:44.087 --> 00:00:48.142
+One for the diffusers, one for
+the Jetson, and one for the screen.
+
+00:00:48.885 --> 00:00:51.115
+One level up are the scents.
+
+00:00:51.135 --> 00:00:55.130
+Eight ultrasonic diffusers,
+from lavender to cinnamon.
+
+00:00:55.150 --> 00:00:57.985
+Each one turns liquid into a fine mist.
+
+00:00:58.718 --> 00:01:01.858
+Then a small fan blows
+that mist through a duct,
+
+00:01:01.878 --> 00:01:03.568
+and out into the room.
+
+00:01:04.152 --> 00:01:05.707
+This tiny camera is the eye.
+
+00:01:05.727 --> 00:01:11.097
+It looks out from the front,
+and shows the Jetson what's there.
+
+00:01:11.843 --> 00:01:15.993
+On top sits a 13-inch touchscreen,
+with five modes to choose from.
+
+00:01:16.818 --> 00:01:18.528
+And the box that holds it all?
+
+00:01:18.548 --> 00:01:19.878
+It's custom made.
+
+00:01:19.898 --> 00:01:22.243
+Three levels, stacked into one tower,
+
+00:01:22.263 --> 00:01:26.353
+with openings for the scent, the
+camera, the fan, and the cables.
+
+00:01:26.552 --> 00:01:29.297
+Put it all back together,
+and you get Synapse.
+
+00:01:29.317 --> 00:01:31.497
+Technology you can smell.
