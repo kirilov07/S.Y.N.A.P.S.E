@@ -131,7 +131,7 @@ flowchart TD
         Y --> DE[Mode decision engine<br/>FastAPI + business logic]
         DF --> DE
         COL --> DE
-        UI[13.3&quot; touchscreen UI] <--> DE
+        UI["13.3-inch touchscreen UI"] <--> DE
         DE --> SER[pyserial bridge]
     end
 
